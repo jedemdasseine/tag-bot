@@ -88,6 +88,13 @@ textarea,
     --safe-area-right: env(safe-area-inset-right, 0px);
     --safe-area-bottom: env(safe-area-inset-bottom, 0px);
     --safe-area-left: env(safe-area-inset-left, 0px);
+    /* Telegram Mini App: подставляются из WebApp.themeParams при открытии из Telegram */
+    --tg-theme-bg-color: var(--white);
+    --tg-theme-text-color: var(--dark-gray);
+    --tg-theme-hint-color: #999;
+    --tg-theme-link-color: var(--primary-red);
+    --tg-theme-button-color: var(--primary-red);
+    --tg-theme-button-text-color: var(--white);
 }
 
 body {

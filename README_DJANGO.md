@@ -31,6 +31,28 @@ python manage.py runserver 0.0.0.0:8000
 http://localhost:8000
 ```
 
+## 📱 Telegram Mini App
+
+Сайт можно открывать как Mini App прямо из Telegram: тот же URL работает и в браузере, и в WebView Telegram. При открытии из Telegram автоматически:
+- разворачивается на весь экран (`expand`);
+- подставляются цвета темы пользователя (`themeParams`);
+- показывается кнопка «Назад» на внутренних страницах (`BackButton`);
+- включается подтверждение закрытия.
+
+**Как включить Mini App для бота:**
+
+1. **Локальная проверка (шаг 1 — туннель)**  
+   - Установи ngrok: `winget install ngrok.ngrok`  
+   - Зарегистрируйся на [ngrok.com](https://dashboard.ngrok.com/signup), возьми [authtoken](https://dashboard.ngrok.com/get-started/your-authtoken) и выполни: `ngrok config add-authtoken <токен>`  
+   - В папке проекта запусти: `.\run_mini_app_tunnel.ps1` (Django поднимется в фоне, ngrok выдаст HTTPS-ссылку).  
+   - Скопируй ссылку вида `https://xxxx.ngrok-free.app` — её нужно указать в BotFather (Mini Apps → Menu Button).  
+   - **Важно:** при первом открытии Mini App ngrok (бесплатный план) может показать страницу «You are about to visit…» — нажми **Visit Site**, после этого откроется приложение. Чтобы убрать эту страницу полностью — нужен платный ngrok или другой туннель (например Cloudflare Tunnel).  
+2. В [@BotFather](https://t.me/BotFather) выберите бота → **Mini Apps** → **Menu Button** → укажите URL и сохраните.
+3. Укажите URL: `https://your-domain.com/` (хостинг) или `https://xxxx.ngrok-free.app/` (локальный туннель).
+4. Пользователи увидят кнопку меню рядом с полем ввода; по нажатию откроется ваш сайт внутри Telegram.
+
+Данные пользователя Telegram (для привязки к игрокам в БД) доступны в Mini App через `window.Telegram.WebApp.initData` — при необходимости их можно отправлять на бэкенд и проверять по [инструкции Telegram](https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app).
+
 ## 📤 Выложить проект на GitHub
 
 Запустите в папке проекта:
