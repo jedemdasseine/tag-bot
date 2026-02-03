@@ -31,6 +31,14 @@ python manage.py runserver 0.0.0.0:8000
 http://localhost:8000
 ```
 
+## 📤 Выложить проект на GitHub
+
+Запустите в папке проекта:
+```powershell
+.\publish_to_github.ps1
+```
+Если потребуется авторизация — установите GitHub CLI (`winget install GitHub.cli`), выполните `gh auth login` (выберите вход через браузер), затем снова запустите скрипт. Подробнее — в [README.md](README.md#-выложить-проект-на-github).
+
 ## 📦 Развертывание на хостинге
 
 ### Подготовка к production

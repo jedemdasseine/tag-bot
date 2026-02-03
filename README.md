@@ -156,6 +156,21 @@ TARGET_USERNAME = '@SlakeEC'
 python bot.py >> bot.log 2>&1
 ```
 
+## 📤 Выложить проект на GitHub
+
+1. **Создайте репозиторий** на [github.com/new](https://github.com/new): имя `telegram-tag-bot`, пустой (без README).
+2. **Запустите скрипт** в папке проекта:
+   ```powershell
+   .\publish_to_github.ps1
+   ```
+3. Если появится запрос авторизации:
+   - Установите GitHub CLI: `winget install GitHub.cli`
+   - Закройте и откройте терминал
+   - Выполните: `gh auth login` → выберите «Login with a web browser» и войдите в GitHub
+   - Снова запустите: `.\publish_to_github.ps1`
+
+Готово: проект будет на https://github.com/jedemdasseine/telegram-tag-bot
+
 ## 🔧 Устранение проблем
 
 **Бот не отвечает:**
