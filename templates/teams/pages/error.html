@@ -1,0 +1,11 @@
+{% extends 'teams/layout/base.html' %}
+
+{% block title %}Ошибка{% endblock %}
+
+{% block content %}
+<div class="error-container">
+    <h1>❌ Ошибка</h1>
+    <p>{{ message }}</p>
+    <a href="{% url 'index' %}" class="btn btn-primary">← Вернуться</a>
+</div>
+{% endblock %}

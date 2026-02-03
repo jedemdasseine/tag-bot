@@ -1,0 +1,120 @@
+{% extends 'teams/layout/base.html' %}
+
+{% block title %}Редактирование игры{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>✏️ Редактирование игры от {{ game.date|date:"d.m.Y" }}</h1>
+</div>
+
+<form method="post" class="game-form">
+    {% csrf_token %}
+    
+    <div class="form-section">
+        <h2>📅 Основная информация</h2>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="date">Дата игры:</label>
+                <input type="date" id="date" name="date" value="{{ game.date|date:'Y-m-d' }}" required class="form-input">
+            </div>
+            <div class="form-group">
+                <label for="team1_name">Название команды 1:</label>
+                <input type="text" id="team1_name" name="team1_name" value="{{ game.team1_name }}" class="form-input">
+            </div>
+            <div class="form-group">
+                <label for="team2_name">Название команды 2:</label>
+                <input type="text" id="team2_name" name="team2_name" value="{{ game.team2_name }}" class="form-input">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="team1_score">Счет команды 1:</label>
+                <input type="number" id="team1_score" name="team1_score" value="{{ game.team1_score }}" min="0" class="form-input">
+            </div>
+            <div class="form-group">
+                <label for="team2_score">Счет команды 2:</label>
+                <input type="number" id="team2_score" name="team2_score" value="{{ game.team2_score }}" min="0" class="form-input">
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="notes">Заметки о игре:</label>
+            <textarea id="notes" name="notes" rows="3" class="form-textarea">{{ game.notes }}</textarea>
+        </div>
+    </div>
+
+    <div class="teams-stats-section">
+        <div class="team-stats team-blue">
+            <h2>🔵 {{ game.team1_name }}</h2>
+            <div class="players-stats-list">
+                {% for stat in team1_stats %}
+                <div class="player-stats-row">
+                    <div class="player-info">
+                        <strong>{{ stat.player.name }}</strong>
+                        <span class="player-rating-small">⭐ {{ stat.player.rating }}</span>
+                    </div>
+                    <div class="stats-inputs">
+                        <div class="input-group">
+                            <label>Голы:</label>
+                            <input type="number" name="player_{{ stat.player.id }}_goals" value="{{ stat.goals }}" min="0" class="stat-input">
+                        </div>
+                        <div class="input-group">
+                            <label>Ассисты:</label>
+                            <input type="number" name="player_{{ stat.player.id }}_assists" value="{{ stat.assists }}" min="0" class="stat-input">
+                        </div>
+                        <div class="input-group">
+                            <label>Оценка:</label>
+                            <input type="number" name="player_{{ stat.player.id }}_rating" value="{{ stat.match_rating }}" min="1" max="10" class="stat-input">
+                        </div>
+                        <div class="input-group checkbox-group">
+                            <label>
+                                <input type="checkbox" name="player_{{ stat.player.id }}_played" {% if stat.played %}checked{% endif %}>
+                                Играл
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="team-stats team-red">
+            <h2>🔴 {{ game.team2_name }}</h2>
+            <div class="players-stats-list">
+                {% for stat in team2_stats %}
+                <div class="player-stats-row">
+                    <div class="player-info">
+                        <strong>{{ stat.player.name }}</strong>
+                        <span class="player-rating-small">⭐ {{ stat.player.rating }}</span>
+                    </div>
+                    <div class="stats-inputs">
+                        <div class="input-group">
+                            <label>Голы:</label>
+                            <input type="number" name="player_{{ stat.player.id }}_goals" value="{{ stat.goals }}" min="0" class="stat-input">
+                        </div>
+                        <div class="input-group">
+                            <label>Ассисты:</label>
+                            <input type="number" name="player_{{ stat.player.id }}_assists" value="{{ stat.assists }}" min="0" class="stat-input">
+                        </div>
+                        <div class="input-group">
+                            <label>Оценка:</label>
+                            <input type="number" name="player_{{ stat.player.id }}_rating" value="{{ stat.match_rating }}" min="1" max="10" class="stat-input">
+                        </div>
+                        <div class="input-group checkbox-group">
+                            <label>
+                                <input type="checkbox" name="player_{{ stat.player.id }}_played" {% if stat.played %}checked{% endif %}>
+                                Играл
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">💾 Сохранить изменения</button>
+        <a href="{% url 'game_detail' game.id %}" class="btn btn-secondary">Отмена</a>
+    </div>
+</form>
+{% endblock %}

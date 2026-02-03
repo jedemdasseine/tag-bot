@@ -1,0 +1,8 @@
+# Список для записи на футбол: Telegram ID — ник в базе
+# Одна строка на человека. После редактирования:
+#   python manage.py import_telegram_players players_telegram_list.example.txt
+# или переименуйте в players_telegram_list.txt и запустите:
+#   python manage.py import_telegram_players players_telegram_list.txt
+
+123456789 — Коля
+987654321 — Петя

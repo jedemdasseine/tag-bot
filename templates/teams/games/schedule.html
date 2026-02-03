@@ -1,0 +1,41 @@
+{% extends 'teams/layout/base.html' %}
+{% load date_filters %}
+
+{% block title %}Расписание игр{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📅 Расписание игр</h1>
+    <p class="subtitle">Нажмите на дату, чтобы записаться на игру (пятницы, 20:30)</p>
+</div>
+
+{% if games %}
+<div class="schedule-list">
+    {% for game in games %}
+    <a href="{% url 'game_detail' game.id %}" class="schedule-card schedule-card-link">
+        <div class="schedule-date">
+            <span class="schedule-day">{{ game.date|date:"d" }}</span>
+            <span class="schedule-month">{{ game.date|russian_month }}</span>
+            <span class="schedule-year">{{ game.date|date:"Y" }}</span>
+        </div>
+        <div class="schedule-info">
+            <div class="schedule-time">🕐 20:30</div>
+            <div class="schedule-signups">
+                Записано: <strong>{{ game.signups.count }}</strong>
+                {% if game.signups.count %}
+                — {% for s in game.signups.all %}{{ s.player.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                {% endif %}
+            </div>
+        </div>
+        <span class="schedule-arrow">→</span>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <p>Нет предстоящих игр в расписании.</p>
+    <p>Создайте расписание командой: <code>python manage.py create_schedule</code></p>
+    <a href="{% url 'games_list' %}" class="btn btn-secondary">К списку игр</a>
+</div>
+{% endif %}
+{% endblock %}

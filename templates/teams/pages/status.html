@@ -1,0 +1,35 @@
+{% extends 'teams/layout/base.html' %}
+
+{% block title %}Статус игроков{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📊 Статус всех игроков</h1>
+    <p class="subtitle">Всего игроков: {{ players.count }}</p>
+</div>
+
+<div class="status-list">
+    {% for player in players %}
+    <div class="status-item">
+        <a href="{% url 'player_detail' player.id %}" class="status-name-link">
+            <div class="status-name">{{ player.name }}</div>
+        </a>
+        <div class="status-rating">⭐ {{ player.rating }}</div>
+        <span class="status-role" title="{% if player.goalkeeper %}Вратарь{% else %}Полевой{% endif %}">{% if player.goalkeeper %}🥅{% else %}⚽{% endif %}</span>
+        <div class="status-details">
+            {% if player.trophies > 0 %}
+                <span class="detail-badge trophy-badge">🏆 {{ player.trophies }}</span>
+            {% endif %}
+            {% if player.goals > 0 %}
+                <span class="detail-badge goal-badge">⚽️ {{ player.goals }}</span>
+            {% endif %}
+        </div>
+        <div class="status-emoji">{{ player.get_emoji }}</div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="back-link">
+    <a href="{% url 'index' %}" class="btn btn-primary">← Вернуться к выбору</a>
+</div>
+{% endblock %}

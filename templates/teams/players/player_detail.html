@@ -1,0 +1,139 @@
+{% extends 'teams/layout/base.html' %}
+
+{% block title %}{{ player.name }} - Детальная статистика{% endblock %}
+
+{% block content %}
+<div class="player-detail-header">
+    <div class="back-link-top">
+        <a href="{% url 'index' %}" class="btn btn-secondary">← Назад к списку</a>
+    </div>
+    
+    <div class="player-profile">
+        <div class="player-profile-main">
+            <h1>{{ player.name }}</h1>
+            <div class="player-rating-large">⭐ {{ player.rating }}</div>
+            <div class="player-achievements">
+                {% if player.trophies > 0 %}
+                    <span class="achievement-badge trophy-badge-large">🏆 {{ player.trophies }}</span>
+                {% endif %}
+                {% if player.goals > 0 %}
+                    <span class="achievement-badge goal-badge-large">⚽️ {{ player.goals }}</span>
+                {% endif %}
+            </div>
+            <div class="position-badge role-badge {% if player.goalkeeper %}role-goalkeeper{% else %}role-field{% endif %}">
+                {% if player.goalkeeper %}🥅 Вратарь{% else %}⚽ Полевой{% endif %}
+            </div>
+            {% if player.position %}
+                <div class="position-badge">{{ player.position }}</div>
+            {% endif %}
+            {% if player.notes %}
+                <p class="player-tagline">{{ player.notes|truncatewords:15 }}</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <h2>📊 Основная статистика</h2>
+        <div class="stat-list">
+            <div class="stat-row">
+                <span class="stat-label">Рейтинг:</span>
+                <span class="stat-value">{{ player.rating }} ⭐</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Трофеи:</span>
+                <span class="stat-value">{{ player.trophies }} 🏆</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Голы:</span>
+                <span class="stat-value">{{ player.goals }} ⚽️</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Средняя оценка:</span>
+                <span class="stat-value">{{ avg_rating }}/10</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Роль:</span>
+                <span class="stat-value">{% if player.goalkeeper %}🥅 Вратарь{% else %}⚽ Полевой{% endif %}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <h2>⚽ Оценки навыков</h2>
+        <div class="skills-list">
+            <div class="skill-item">
+                <div class="skill-header">
+                    <span class="skill-name">Техника</span>
+                    <span class="skill-value">{{ stats.technique }}/10</span>
+                </div>
+                <div class="skill-bar">
+                    <div class="skill-bar-fill" style="width: {{ stats.technique|floatformat:0 }}0%"></div>
+                </div>
+            </div>
+            
+            <div class="skill-item">
+                <div class="skill-header">
+                    <span class="skill-name">Скорость</span>
+                    <span class="skill-value">{{ stats.speed }}/10</span>
+                </div>
+                <div class="skill-bar">
+                    <div class="skill-bar-fill" style="width: {{ stats.speed|floatformat:0 }}0%"></div>
+                </div>
+            </div>
+            
+            <div class="skill-item">
+                <div class="skill-header">
+                    <span class="skill-name">Удар</span>
+                    <span class="skill-value">{{ stats.shot }}/10</span>
+                </div>
+                <div class="skill-bar">
+                    <div class="skill-bar-fill" style="width: {{ stats.shot|floatformat:0 }}0%"></div>
+                </div>
+            </div>
+            
+            <div class="skill-item">
+                <div class="skill-header">
+                    <span class="skill-name">Выносливость</span>
+                    <span class="skill-value">{{ stats.stamina }}/10</span>
+                </div>
+                <div class="skill-bar">
+                    <div class="skill-bar-fill" style="width: {{ stats.stamina|floatformat:0 }}0%"></div>
+                </div>
+            </div>
+            
+            <div class="skill-item">
+                <div class="skill-header">
+                    <span class="skill-name">Пас</span>
+                    <span class="skill-value">{{ stats.passing }}/10</span>
+                </div>
+                <div class="skill-bar">
+                    <div class="skill-bar-fill" style="width: {{ stats.passing|floatformat:0 }}0%"></div>
+                </div>
+            </div>
+            
+            <div class="skill-item">
+                <div class="skill-header">
+                    <span class="skill-name">Защита</span>
+                    <span class="skill-value">{{ stats.defense }}/10</span>
+                </div>
+                <div class="skill-bar">
+                    <div class="skill-bar-fill" style="width: {{ stats.defense|floatformat:0 }}0%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if player.notes %}
+<div class="notes-card">
+    <h2>📝 Заметки</h2>
+    <p>{{ player.notes|linebreaks }}</p>
+</div>
+{% endif %}
+
+<div class="actions-bar">
+    <a href="{% url 'index' %}" class="btn btn-primary">← Вернуться к выбору игроков</a>
+</div>
+{% endblock %}

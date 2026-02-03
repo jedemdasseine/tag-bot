@@ -1,0 +1,38 @@
+/* Стилизация кнопок удаления в админке Django */
+.admin .button[style*="background-color: #dc3545"] {
+    background-color: #dc3545 !important;
+    color: white !important;
+    padding: 5px 10px !important;
+    text-decoration: none !important;
+    border-radius: 4px !important;
+    border: none !important;
+    font-size: 13px !important;
+    cursor: pointer !important;
+    display: inline-block !important;
+}
+
+.admin .button[style*="background-color: #dc3545"]:hover {
+    background-color: #c82333 !important;
+    color: white !important;
+}
+
+/* Скрытие стандартной панели действий для GameSignup */
+.change-list .actions {
+    display: none !important;
+}
+
+.change-list select[name="action"] {
+    display: none !important;
+}
+
+.change-list button[name="index"] {
+    display: none !important;
+}
+
+.change-list .actions select {
+    display: none !important;
+}
+
+.change-list .actions button {
+    display: none !important;
+}

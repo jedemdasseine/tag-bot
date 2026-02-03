@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#D32F2F">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="format-detection" content="telephone=no">
+    <title>{% block title %}Формирование команд{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'teams/css/style.css' %}">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <a href="{% url 'index' %}" class="logo-link">
+                        <span class="logo-text">⚽ Запись на игры</span>
+                        {% if not user.is_authenticated or not user.is_staff %}
+                        <span class="logo-subtitle">Участникам</span>
+                        {% endif %}
+                    </a>
+                </div>
+                <nav class="nav nav-client">
+                    <a href="{% url 'index' %}" class="nav-link {% if request.resolver_match.url_name == 'index' %}active{% endif %}">Выбор игроков</a>
+                    <a href="{% url 'status' %}" class="nav-link {% if request.resolver_match.url_name == 'status' %}active{% endif %}">Статус</a>
+                    <a href="{% url 'schedule' %}" class="nav-link {% if request.resolver_match.url_name == 'schedule' %}active{% endif %}">Расписание</a>
+                    <a href="{% url 'games_list' %}" class="nav-link {% if request.resolver_match.url_name == 'games_list' %}active{% endif %}">Игры</a>
+                    <a href="{% url 'signups_list' %}" class="nav-link {% if request.resolver_match.url_name == 'signups_list' %}active{% endif %}">Записи на игры</a>
+                    <a href="/admin/" class="nav-link nav-link-admin" target="admin" rel="noopener" title="Все действия администратора — только здесь">Администратор</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="container">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 Формирование равных составов</p>
+            <p class="footer-hint">Все действия администратора — только кнопка «Администратор». <a href="{% url 'role_model' %}">Ролевая модель</a></p>
+        </div>
+    </footer>
+
+    <script src="{% static 'teams/js/main.js' %}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

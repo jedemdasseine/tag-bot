@@ -1,0 +1,71 @@
+{% extends 'teams/layout/base.html' %}
+
+{% block title %}Составы команд{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>⚽ Составы команд</h1>
+</div>
+
+<div class="teams-container">
+    <div class="team team-blue">
+        <div class="team-header">
+            <h2>🔵 Белые</h2>
+            <div class="team-rating">Рейтинг: {{ team1_rating }}</div>
+        </div>
+        <div class="team-players">
+            {% for player in team1 %}
+            <div class="team-player">
+                <span class="player-num">{{ forloop.counter }}.</span>
+                <span class="player-role-icon" title="{% if player.goalkeeper %}Вратарь{% else %}Полевой{% endif %}">{% if player.goalkeeper %}🥅{% else %}⚽{% endif %}</span>
+                <a href="{% url 'player_detail' player.id %}" class="team-player-link">
+                    <span class="player-name">{{ player.name }}</span>
+                </a>
+                <span class="player-rating">⭐ {{ player.rating }}</span>
+                <span class="player-emoji">{{ player.get_emoji }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="team team-red">
+        <div class="team-header">
+            <h2>🔴 Черные</h2>
+            <div class="team-rating">Рейтинг: {{ team2_rating }}</div>
+        </div>
+        <div class="team-players">
+            {% for player in team2 %}
+            <div class="team-player">
+                <span class="player-num">{{ forloop.counter }}.</span>
+                <span class="player-role-icon" title="{% if player.goalkeeper %}Вратарь{% else %}Полевой{% endif %}">{% if player.goalkeeper %}🥅{% else %}⚽{% endif %}</span>
+                <a href="{% url 'player_detail' player.id %}" class="team-player-link">
+                    <span class="player-name">{{ player.name }}</span>
+                </a>
+                <span class="player-rating">⭐ {{ player.rating }}</span>
+                <span class="player-emoji">{{ player.get_emoji }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="balance-info">
+    <div class="balance-difference">
+        <strong>Разница в рейтинге: {{ difference }} очков</strong>
+        {% if difference == 0 %}
+            <span class="balance-status perfect">✅ ИДЕАЛЬНЫЙ БАЛАНС!</span>
+        {% elif difference <= 2 %}
+            <span class="balance-status excellent">✅ Отличный баланс!</span>
+        {% elif difference <= 5 %}
+            <span class="balance-status good">✅ Хороший баланс</span>
+        {% else %}
+            <span class="balance-status warning">⚠️ Можно улучшить</span>
+        {% endif %}
+    </div>
+</div>
+
+<div class="actions-bar">
+    <a href="{% url 'game_create' %}" class="btn btn-primary">📝 Создать игру с этими составами</a>
+    <a href="{% url 'index' %}" class="btn btn-secondary">← Вернуться к выбору</a>
+</div>
+{% endblock %}

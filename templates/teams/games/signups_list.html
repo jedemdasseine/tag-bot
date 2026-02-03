@@ -1,0 +1,113 @@
+{% extends 'teams/layout/base.html' %}
+
+{% block title %}Записи на игры{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📝 Записи на игры</h1>
+</div>
+
+{% if signups %}
+<div class="signups-table">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Игра</th>
+                <th>Игрок</th>
+                <th>Дата записи</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for signup in signups %}
+            <tr>
+                <td>
+                    <a href="{% url 'game_detail' signup.game.id %}">
+                        {{ signup.game.date|date:"d.m.Y" }} — {{ signup.game.team1_name }} vs {{ signup.game.team2_name }}
+                    </a>
+                </td>
+                <td>
+                    <a href="{% url 'player_detail' signup.player.id %}">
+                        {{ signup.player.name }}
+                    </a>
+                    {% if signup.player.telegram_username %}
+                    <span class="telegram-username">@{{ signup.player.telegram_username }}</span>
+                    {% endif %}
+                </td>
+                <td>{{ signup.created_at|date:"d.m.Y H:i" }}</td>
+                <td>
+                    <form action="{% url 'game_signup_remove' signup.game.id %}" method="post" style="display: inline;">
+                        {% csrf_token %}
+                        <input type="hidden" name="player_id" value="{{ signup.player.id }}">
+                        <button type="submit" class="btn btn-danger btn-small" style="background-color: #dc3545 !important; color: white !important; border: none !important; padding: 6px 12px !important; font-size: 14px !important;" onclick="return confirm('Удалить запись {{ signup.player.name }} с игры {{ signup.game.date|date:\"d.m.Y\" }}?');">🗑️ Удалить</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <p>Нет записей на игры.</p>
+    <a href="{% url 'schedule' %}" class="btn btn-primary">Перейти к расписанию</a>
+</div>
+{% endif %}
+
+<style>
+.signups-table {
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.table thead {
+    background: #f8f9fa;
+}
+
+.table th {
+    padding: 12px;
+    text-align: left;
+    font-weight: 600;
+    border-bottom: 2px solid #dee2e6;
+}
+
+.table td {
+    padding: 12px;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.table tbody tr:hover {
+    background: #f8f9fa;
+}
+
+.telegram-username {
+    color: #666;
+    font-size: 0.9em;
+    margin-left: 5px;
+}
+
+.btn-danger {
+    background: #dc3545 !important;
+    color: white !important;
+    border: none !important;
+}
+
+.btn-danger:hover {
+    background: #c82333 !important;
+    color: white !important;
+}
+
+.btn-danger.btn-small {
+    padding: 6px 12px !important;
+    font-size: 14px !important;
+    min-height: auto !important;
+}
+</style>
+{% endblock %}

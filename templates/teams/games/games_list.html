@@ -1,0 +1,47 @@
+{% extends 'teams/layout/base.html' %}
+
+{% block title %}Список игр{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📋 История игр</h1>
+    <a href="{% url 'index' %}" class="btn btn-primary">⚽ Создать новую игру</a>
+</div>
+
+{% if games %}
+<div class="games-list">
+    {% for game in games %}
+    <div class="game-card">
+        <div class="game-header">
+            <div class="game-date">{{ game.date|date:"d.m.Y" }}</div>
+            <a href="{% url 'game_detail' game.id %}" class="game-link">Подробнее →</a>
+        </div>
+        <div class="game-score">
+            <div class="score-team">
+                <span class="score-team-name">{{ game.team1_name }}</span>
+                <span class="score-value">{{ game.team1_score }}</span>
+            </div>
+            <div class="score-separator">:</div>
+            <div class="score-team">
+                <span class="score-team-name">{{ game.team2_name }}</span>
+                <span class="score-value">{{ game.team2_score }}</span>
+            </div>
+        </div>
+        <div class="game-stats">
+            <span>Игроков: {{ game.player_stats.count }}</span>
+            <span>•</span>
+            <span>Счет: {{ game.team1_score }}:{{ game.team2_score }}</span>
+        </div>
+        {% if game.notes %}
+        <div class="game-notes">{{ game.notes|truncatewords:20 }}</div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <p>Пока нет созданных игр.</p>
+    <a href="{% url 'index' %}" class="btn btn-primary">Создать первую игру</a>
+</div>
+{% endif %}
+{% endblock %}
