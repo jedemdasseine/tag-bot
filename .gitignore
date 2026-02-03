@@ -1,5 +1,7 @@
-# Переменные окружения
+# Переменные окружения и секреты
 .env
+.env.local
+.env.*.local
 
 # Python
 __pycache__/
@@ -7,26 +9,56 @@ __pycache__/
 *$py.class
 *.so
 .Python
-env/
-venv/
-ENV/
-build/
-dist/
+*.egg
 *.egg-info/
+.eggs/
+dist/
+build/
+*.manifest
+*.spec
+pip-log.txt
+pip-delete-this-directory.txt
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+.hypothesis/
+*.cover
+*.py,cover
+venv/
+.venv/
+env/
+ENV/
+.env.bak
 
-# Логи
+# Django
+*.sqlite3
+db.sqlite3
+staticfiles/
+local_settings.py
+media/
+logs/
 *.log
 
-# IDE
+# Локальные данные (не коммитить)
+signups_next.json
+telegram_players.json
+
+# IDE и редакторы
 .vscode/
 .idea/
 *.swp
 *.swo
+*~
+.project
+.pydevproject
+.settings/
 
-# Django / локальные данные
-db.sqlite3
-*.sqlite3
-staticfiles/
-signups_next.json
-telegram_players.json
-logs/
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Cursor / прочее
+.cursor/
