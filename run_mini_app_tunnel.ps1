@@ -21,11 +21,11 @@ chcp 65001 | Out-Null
 
 $python = Join-Path $projectRoot ".venv\Scripts\python.exe"
 if (-not (Test-Path $python)) {
-    Write-Host "Создай venv и установи зависимости: python -m venv .venv; .\.venv\Scripts\pip install -r requirements.txt"
+    Write-Host "Create venv: python -m venv .venv; .\.venv\Scripts\pip install -r requirements.txt"
     exit 1
 }
 
-Write-Host "Запуск Django на порту 8000 в фоне..."
+Write-Host "Starting Django on port 8000..."
 $job = Start-Job -ScriptBlock {
     Set-Location $using:projectRoot
     $env:PYTHONIOENCODING = "utf-8"
@@ -35,8 +35,8 @@ $job = Start-Job -ScriptBlock {
 Start-Sleep -Seconds 3
 
 Write-Host ""
-Write-Host "Запуск ngrok (порт 8000). HTTPS-ссылку укажи в @BotFather -> Menu Button."
-Write-Host "Остановка: Ctrl+C. После этого сервер можно остановить: Stop-Job -Id $($job.Id); Remove-Job -Id $($job.Id)"
+Write-Host "Starting ngrok (port 8000). Set HTTPS URL in @BotFather -> Menu Button."
+Write-Host "Stop: Ctrl+C."
 Write-Host ""
 
 & ngrok http 8000

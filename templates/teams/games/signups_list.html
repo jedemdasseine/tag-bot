@@ -7,8 +7,9 @@
     <h1>📝 Записи на игры</h1>
 </div>
 
-{% if signups %}
-<div class="signups-table">
+{% if paginator.count %}
+<p class="signups-total">Всего записей: {{ paginator.count }}</p>
+<div class="signups-table signups-desktop">
     <table class="table">
         <thead>
             <tr>
@@ -22,13 +23,13 @@
             {% for signup in signups %}
             <tr>
                 <td>
-                    <a href="{% url 'game_detail' signup.game.id %}">
+                    <a href="{% url 'game_detail' signup.game.date_id %}">
                         {{ signup.game.date|date:"d.m.Y" }} — {{ signup.game.team1_name }} vs {{ signup.game.team2_name }}
                     </a>
                 </td>
                 <td>
-                    <a href="{% url 'player_detail' signup.player.id %}">
-                        {{ signup.player.name }}
+                    <a href="{% url 'player_detail' signup.player.url_id %}">
+                        {{ signup.player.name }}<br><span class="player-role-small">{% if signup.player.goalkeeper %}🥅 Вратарь{% else %}⚽ Полевой{% endif %}</span>
                     </a>
                     {% if signup.player.telegram_username %}
                     <span class="telegram-username">@{{ signup.player.telegram_username }}</span>
@@ -36,7 +37,7 @@
                 </td>
                 <td>{{ signup.created_at|date:"d.m.Y H:i" }}</td>
                 <td>
-                    <form action="{% url 'game_signup_remove' signup.game.id %}" method="post" style="display: inline;">
+                    <form action="{% url 'game_signup_remove' signup.game.date_id %}" method="post" style="display: inline;">
                         {% csrf_token %}
                         <input type="hidden" name="player_id" value="{{ signup.player.id }}">
                         <button type="submit" class="btn btn-danger btn-small" style="background-color: #dc3545 !important; color: white !important; border: none !important; padding: 6px 12px !important; font-size: 14px !important;" onclick="return confirm('Удалить запись {{ signup.player.name }} с игры {{ signup.game.date|date:\"d.m.Y\" }}?');">🗑️ Удалить</button>
@@ -47,6 +48,41 @@
         </tbody>
     </table>
 </div>
+<div class="signups-cards signups-mobile">
+    {% for signup in signups %}
+    <div class="signup-card">
+        <div class="signup-card-main">
+            <a href="{% url 'game_detail' signup.game.date_id %}" class="signup-card-game">
+                {{ signup.game.date|date:"d.m.Y" }} — {{ signup.game.team1_name }} vs {{ signup.game.team2_name }}
+            </a>
+            <a href="{% url 'player_detail' signup.player.url_id %}" class="signup-card-player">
+                <span class="signup-card-name">{{ signup.player.name }}</span>
+                <span class="player-role-small">{% if signup.player.goalkeeper %}🥅 Вратарь{% else %}⚽ Полевой{% endif %}</span>
+                {% if signup.player.telegram_username %}<span class="telegram-username">@{{ signup.player.telegram_username }}</span>{% endif %}
+            </a>
+        </div>
+        <div class="signup-card-meta">
+            <span class="signup-card-date">{{ signup.created_at|date:"d.m.Y H:i" }}</span>
+            <form action="{% url 'game_signup_remove' signup.game.date_id %}" method="post" class="signup-card-form">
+                {% csrf_token %}
+                <input type="hidden" name="player_id" value="{{ signup.player.id }}">
+                <button type="submit" class="btn btn-danger btn-small" onclick="return confirm('Удалить запись?');">−</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% if paginator.count and page_obj.has_other_pages %}
+<nav class="pagination" aria-label="Навигация по страницам">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-secondary btn-small">← Назад</a>
+    {% endif %}
+    <span class="pagination-info">Стр. {{ page_obj.number }} из {{ paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}" class="btn btn-secondary btn-small">Вперёд →</a>
+    {% endif %}
+</nav>
+{% endif %}
 {% else %}
 <div class="empty-state">
     <p>Нет записей на игры.</p>
@@ -55,8 +91,86 @@
 {% endif %}
 
 <style>
+.signups-total {
+    margin-bottom: 12px;
+    color: var(--dark-gray);
+}
+
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+}
+
+.pagination-info {
+    font-size: 14px;
+    color: var(--dark-gray);
+}
+
+.signups-desktop { display: block; }
+.signups-mobile { display: none; }
+
+@media (max-width: 640px) {
+    .signups-desktop { display: none; }
+    .signups-mobile { display: block; }
+}
+
+.signups-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.signup-card {
+    background: var(--white);
+    padding: 14px 16px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    border-left: 4px solid var(--primary-red);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.signup-card-main {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.signup-card-game {
+    font-weight: 600;
+    text-decoration: none;
+    color: inherit;
+}
+
+.signup-card-player {
+    font-size: 15px;
+    text-decoration: none;
+    color: var(--dark-gray);
+}
+
+.signup-card-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.signup-card-date {
+    font-size: 13px;
+    color: var(--dark-gray);
+}
+
+.signup-card-form {
+    margin: 0;
+}
+
 .signups-table {
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
 }
 
 .table {

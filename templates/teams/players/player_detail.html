@@ -50,7 +50,7 @@
                 <span class="stat-value">{{ player.goals }} ⚽️</span>
             </div>
             <div class="stat-row">
-                <span class="stat-label">Средняя оценка:</span>
+                <span class="stat-label">Средняя оценка навыков:</span>
                 <span class="stat-value">{{ avg_rating }}/10</span>
             </div>
             <div class="stat-row">
@@ -59,6 +59,41 @@
             </div>
         </div>
     </div>
+
+    <div class="stat-card">
+        <h2>⚽ Статистика по матчам</h2>
+        <div class="stat-list">
+            <div class="stat-row">
+                <span class="stat-label">Матчей сыграно:</span>
+                <span class="stat-value">{{ matches_played }}</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Голов за матчи:</span>
+                <span class="stat-value">{{ total_goals }} ⚽️</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Ассистов:</span>
+                <span class="stat-value">{{ total_assists }} 🎯</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Средний рейтинг за матч:</span>
+                <span class="stat-value">{{ avg_match_rating }}/10</span>
+            </div>
+        </div>
+    </div>
+
+    {% if form_games %}
+    <div class="stat-card stat-card-full">
+        <h2>📈 Форма (последние матчи)</h2>
+        <div class="form-ratings">
+            {% for g in form_games %}
+            <a href="{% url 'game_detail' g.game.date_id %}" class="form-dot" title="{{ g.game.date|date:'d.m.Y' }} — {{ g.match_rating }}/10">
+                <span class="form-value">{{ g.match_rating }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
 
     <div class="stat-card">
         <h2>⚽ Оценки навыков</h2>

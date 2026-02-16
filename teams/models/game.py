@@ -7,7 +7,14 @@ from .player import Player
 
 
 class Game(models.Model):
-    """Игра (дата, команды, счёт)."""
+    """Игра (дата, команды, счёт). Идентификатор date_id формируется из даты."""
+    date_id = models.CharField(
+        max_length=20,
+        unique=True,
+        editable=False,
+        verbose_name="ID (из даты)",
+        help_text="YYYYMMDD или YYYYMMDD-2 при нескольких играх в день",
+    )
     date = models.DateField(verbose_name="Дата игры")
     team1_name = models.CharField(max_length=100, default="Белые", verbose_name="Название команды 1")
     team2_name = models.CharField(max_length=100, default="Черные", verbose_name="Название команды 2")

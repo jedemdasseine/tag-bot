@@ -11,7 +11,7 @@
 <div class="status-list">
     {% for player in players %}
     <div class="status-item">
-        <a href="{% url 'player_detail' player.id %}" class="status-name-link">
+        <a href="{% url 'player_detail' player.url_id %}" class="status-name-link">
             <div class="status-name">{{ player.name }}</div>
         </a>
         <div class="status-rating">⭐ {{ player.rating }}</div>

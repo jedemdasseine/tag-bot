@@ -5,7 +5,7 @@
 {% block content %}
 <div class="page-header">
     <h1>⚽ Игра от {{ game.date|date:"d.m.Y" }}</h1>
-    <a href="{% url 'game_edit' game.id %}" class="btn btn-primary">✏️ Редактировать</a>
+    <a href="{% url 'game_edit' game.date_id %}" class="btn btn-primary">✏️ Редактировать</a>
 </div>
 
 <div class="game-info-card">
@@ -32,32 +32,49 @@
 <div class="signup-section">
     <h2>📝 Записаться на игру</h2>
     <p class="signup-hint">Регистрация на сайте не нужна. Если вы в базе — выберите себя и нажмите «Записаться». Новых игроков добавляет только администратор (кнопка «Администратор»).</p>
-    <div class="signup-list">
+    <div class="signup-header">
+        <span class="signup-count">Записано: <strong>{{ signups|length }}</strong></span>
+    </div>
+    <div class="signup-list signup-list-scroll">
         {% for s in signups %}
         <div class="signup-row">
-            <span class="signup-player">{{ s.player.name }}</span>
-            <form action="{% url 'game_signup_remove' game.id %}" method="post" class="signup-form-inline">
+            <span class="signup-player">
+                <span class="signup-player-name">{{ s.player.name }}</span>
+                <span class="signup-player-role">{% if s.player.goalkeeper %}🥅 Вратарь{% else %}⚽ Полевой{% endif %}</span>
+            </span>
+            <form action="{% url 'game_signup_remove' game.date_id %}" method="post" class="signup-form-inline">
                 {% csrf_token %}
                 <input type="hidden" name="player_id" value="{{ s.player.id }}">
-                <button type="submit" class="btn btn-small btn-outline">Отменить запись</button>
+                <button type="submit" class="btn btn-small btn-outline" aria-label="Отменить запись {{ s.player.name }}">−</button>
             </form>
         </div>
         {% empty %}
         <p class="signup-empty">Пока никто не записан.</p>
         {% endfor %}
     </div>
-    {% if players_for_signup %}
+    {% if show_one_tap %}
     <div class="signup-add-block">
-        <form action="{% url 'game_signup_add' game.id %}" method="post" class="signup-form">
+        <p class="signup-one-tap-hint">Вы авторизованы как <strong>{{ current_player.name }}</strong>. Один тап — и вы в игре!</p>
+        <form action="{% url 'game_signup_add' game.date_id %}" method="post" class="signup-form signup-one-tap">
             {% csrf_token %}
-            <label for="player_id">Игрок из базы:</label>
-            <select name="player_id" id="player_id" required>
-                <option value="">— выберите себя или другого —</option>
-                {% for p in players_for_signup %}
-                <option value="{{ p.id }}">{{ p.name }}</option>
-                {% endfor %}
-            </select>
-            <button type="submit" class="btn btn-primary">Записаться</button>
+            <input type="hidden" name="player_id" value="{{ current_player.id }}">
+            <button type="submit" class="btn btn-primary btn-large">Записаться</button>
+        </form>
+    </div>
+    {% elif players_for_signup %}
+    <div class="signup-add-block">
+        <form action="{% url 'game_signup_add' game.date_id %}" method="post" class="signup-form">
+            {% csrf_token %}
+            <label for="player_id">Игрок из базы ({{ players_for_signup|length }}):</label>
+            <div class="signup-select-wrap">
+                <select name="player_id" id="player_id" required class="signup-select">
+                    <option value="">— выберите себя —</option>
+                    {% for p in players_for_signup %}
+                    <option value="{{ p.id }}">{{ p.name }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary">Записаться</button>
+            </div>
         </form>
     </div>
     {% else %}
@@ -67,13 +84,19 @@
 {% endif %}
 
 <div class="teams-stats-section">
+    {% if not team1_stats and not team2_stats %}
+    <div class="lineup-empty-hint">
+        <p><strong>Составы не созданы.</strong> Счёт считается только из голов игроков в составах — без составов отображается 0:0.</p>
+        <p><a href="{% url 'game_edit' game.date_id %}" class="btn btn-primary">✏️ Редактировать и создать составы</a></p>
+    </div>
+    {% else %}
     <div class="team-stats team-blue">
         <h2>🔵 {{ game.team1_name }}</h2>
         <div class="players-stats-list">
             {% for stat in team1_stats %}
             <div class="player-stats-row">
                 <div class="player-info">
-                    <a href="{% url 'player_detail' stat.player.id %}">
+                    <a href="{% url 'player_detail' stat.player.url_id %}">
                         <strong>{{ stat.player.name }}</strong>
                     </a>
                     <span class="player-rating-small">⭐ {{ stat.player.rating }}</span>
@@ -98,7 +121,7 @@
             {% for stat in team2_stats %}
             <div class="player-stats-row">
                 <div class="player-info">
-                    <a href="{% url 'player_detail' stat.player.id %}">
+                    <a href="{% url 'player_detail' stat.player.url_id %}">
                         <strong>{{ stat.player.name }}</strong>
                     </a>
                     <span class="player-rating-small">⭐ {{ stat.player.rating }}</span>
@@ -116,11 +139,12 @@
             {% endfor %}
         </div>
     </div>
+    {% endif %}
 </div>
 
 <div class="actions-bar">
     <a href="{% url 'schedule' %}" class="btn btn-secondary">← Расписание</a>
     <a href="{% url 'games_list' %}" class="btn btn-secondary">К списку игр</a>
-    <a href="{% url 'game_edit' game.id %}" class="btn btn-primary">✏️ Редактировать</a>
+    <a href="{% url 'game_edit' game.date_id %}" class="btn btn-primary">✏️ Редактировать</a>
 </div>
 {% endblock %}

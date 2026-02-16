@@ -7,7 +7,16 @@
     <h1>✏️ Редактирование игры от {{ game.date|date:"d.m.Y" }}</h1>
 </div>
 
-<form method="post" class="game-form">
+{% if can_create_lineup %}
+<div class="form-section create-lineup-section">
+    <p>Составы не созданы. Записано игроков: {{ signups_count }}.</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" name="create_lineup" value="1" class="btn btn-primary">📋 Создать составы из записей</button>
+    </form>
+</div>
+{% else %}
+<form method="post" class="game-form" id="game-edit-form">
     {% csrf_token %}
     
     <div class="form-section">
@@ -28,12 +37,9 @@
         </div>
         <div class="form-row">
             <div class="form-group">
-                <label for="team1_score">Счет команды 1:</label>
-                <input type="number" id="team1_score" name="team1_score" value="{{ game.team1_score }}" min="0" class="form-input">
-            </div>
-            <div class="form-group">
-                <label for="team2_score">Счет команды 2:</label>
-                <input type="number" id="team2_score" name="team2_score" value="{{ game.team2_score }}" min="0" class="form-input">
+                <label>Счёт:</label>
+                <span class="score-display">{{ game.team1_score }}:{{ game.team2_score }}</span>
+                <span class="form-hint">(пересчитывается из голов игроков)</span>
             </div>
         </div>
         <div class="form-group">
@@ -43,6 +49,9 @@
     </div>
 
     <div class="teams-stats-section">
+        {% if not team1_stats and not team2_stats %}
+        <p class="empty-stats-hint">Нет составов. Запишите игроков на игру (минимум 2) на странице игры, затем вернитесь сюда — появится кнопка «Создать составы из записей». Или создайте игру из выбранных игроков на главной.</p>
+        {% endif %}
         <div class="team-stats team-blue">
             <h2>🔵 {{ game.team1_name }}</h2>
             <div class="players-stats-list">
@@ -112,9 +121,37 @@
         </div>
     </div>
 
+    {% if block_empty_save %}
+    <p class="block-empty-save-hint">Для будущих игр (в течение недели) нельзя сохранять пустые составы. Запишите игроков и создайте составы.</p>
+    {% endif %}
     <div class="form-actions">
-        <button type="submit" class="btn btn-primary">💾 Сохранить изменения</button>
-        <a href="{% url 'game_detail' game.id %}" class="btn btn-secondary">Отмена</a>
+        <button type="submit" class="btn btn-primary" id="save-btn" {% if block_empty_save %}disabled{% endif %}>💾 Сохранить изменения</button>
+        <a href="{% url 'game_detail' game.date_id %}" class="btn btn-secondary">Отмена</a>
     </div>
 </form>
+{% endif %}
+{% if not can_create_lineup %}
+<div class="form-actions form-actions-delete">
+    <form action="{% url 'game_delete' game.date_id %}" method="post" onsubmit="return confirm('Удалить игру от {{ game.date|date:"d.m.Y" }}? Записи и статистика будут удалены.');">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">🗑️ Удалить игру</button>
+    </form>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{{ block.super }}
+<script>
+(function() {
+    var form = document.getElementById('game-edit-form');
+    var btn = document.getElementById('save-btn');
+    if (form && btn) {
+        form.addEventListener('submit', function() {
+            btn.disabled = true;
+            btn.textContent = 'Сохранение...';
+        });
+    }
+})();
+</script>
 {% endblock %}

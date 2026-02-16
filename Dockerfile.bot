@@ -1,0 +1,16 @@
+# Микросервис: Telegram Bot
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONIOENCODING=utf-8
+ENV PYTHONUTF8=1
+
+WORKDIR /app
+
+RUN pip install --no-cache-dir aiogram==3.4.1 python-dotenv==1.0.0
+
+COPY bot.py .
+COPY .env* ./ 2>/dev/null || true
+
+CMD ["python", "-u", "bot.py"]

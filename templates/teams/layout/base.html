@@ -19,6 +19,7 @@
     <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
 </head>
 <body data-telegram-mini-app="">
+    <div style="display:none">{% csrf_token %}</div>
     <header class="header">
         <div class="container">
             <div class="header-content">
@@ -36,6 +37,8 @@
                     <a href="{% url 'schedule' %}" class="nav-link {% if request.resolver_match.url_name == 'schedule' %}active{% endif %}">Расписание</a>
                     <a href="{% url 'games_list' %}" class="nav-link {% if request.resolver_match.url_name == 'games_list' %}active{% endif %}">Игры</a>
                     <a href="{% url 'signups_list' %}" class="nav-link {% if request.resolver_match.url_name == 'signups_list' %}active{% endif %}">Записи на игры</a>
+                    <a href="{% url 'stats' %}" class="nav-link {% if request.resolver_match.url_name == 'stats' %}active{% endif %}">Статистика</a>
+                    <a href="{% url 'lineup_history' %}" class="nav-link {% if request.resolver_match.url_name == 'lineup_history' %}active{% endif %}">Составы</a>
                     <a href="/admin/" class="nav-link nav-link-admin" target="admin" rel="noopener" title="Все действия администратора — только здесь">Администратор</a>
                 </nav>
             </div>

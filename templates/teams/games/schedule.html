@@ -12,7 +12,7 @@
 {% if games %}
 <div class="schedule-list">
     {% for game in games %}
-    <a href="{% url 'game_detail' game.id %}" class="schedule-card schedule-card-link">
+    <a href="{% url 'game_detail' game.date_id %}" class="schedule-card schedule-card-link">
         <div class="schedule-date">
             <span class="schedule-day">{{ game.date|date:"d" }}</span>
             <span class="schedule-month">{{ game.date|russian_month }}</span>
@@ -23,7 +23,9 @@
             <div class="schedule-signups">
                 Записано: <strong>{{ game.signups.count }}</strong>
                 {% if game.signups.count %}
-                — {% for s in game.signups.all %}{{ s.player.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                {% with signups_list=game.signups.all|slice:":5" %}
+                — {% for s in signups_list %}{{ s.player.name }} ({% if s.player.goalkeeper %}Вр{% else %}Пол{% endif %}){% if not forloop.last %}, {% endif %}{% endfor %}{% if game.signups.count > 5 %} и ещё {{ game.signups.count|add:"-5" }}{% endif %}
+                {% endwith %}
                 {% endif %}
             </div>
         </div>

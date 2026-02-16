@@ -20,6 +20,8 @@ class TeamsConfig(AppConfig):
     name = 'teams'
 
     def ready(self):
+        import teams.signals  # noqa: F401 — подключаем пересчёт счёта при изменении статистики
+
         """Запуск планировщика при старте Django (только для runserver/wsgi, не для команд)."""
         if not APSCHEDULER_AVAILABLE:
             logger.info('Планировщик не запущен: установите APScheduler для автоматической генерации составов')

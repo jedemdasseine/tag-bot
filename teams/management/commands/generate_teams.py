@@ -151,13 +151,13 @@ class Command(BaseCommand):
             players = [s.player for s in game.signups.select_related('player').all()]
             if len(players) < 2:
                 self.stdout.write(
-                    self.style.WARNING(f'Игра {game_date} (id={game.id}): записано {len(players)} — нужно минимум 2.')
+                    self.style.WARNING(f'Игра {game_date} (date_id={game.date_id}): записано {len(players)} — нужно минимум 2.')
                 )
                 continue
 
             team1, team2, difference = balance_teams(players)
             if dry_run:
-                self.stdout.write(f'Игра {game_date} (id={game.id}): Белые {len(team1)}, Черные {len(team2)}, разница рейтинга {difference}')
+                self.stdout.write(f'Игра {game_date} (date_id={game.date_id}): Белые {len(team1)}, Черные {len(team2)}, разница рейтинга {difference}')
                 for p in team1:
                     self.stdout.write(f'  Белые: {p.name}')
                 for p in team2:

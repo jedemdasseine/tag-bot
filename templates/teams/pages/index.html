@@ -65,14 +65,21 @@
     {% for player in players %}
     <div class="player-card {% if player.goalkeeper %}player-card--goalkeeper{% else %}player-card--field{% endif %} {% if player.id in selected_ids %}selected{% endif %}" 
          data-player-id="{{ player.id }}">
-        <a href="{% url 'player_detail' player.id %}" class="player-card-link" onclick="event.stopPropagation();">
-            <div class="player-name">{{ player.name }}</div>
+        <a href="{% url 'player_detail' player.url_id %}" class="player-card-link" onclick="event.stopPropagation();">
+            <div class="player-name player-name-wrap">{{ player.name }}</div>
+            <div class="player-role-badge {% if player.goalkeeper %}role-gk{% else %}role-field{% endif %}">
+                {% if player.goalkeeper %}🥅 Вратарь{% else %}⚽ Полевой{% endif %}
+            </div>
+            {% if player.position or player.telegram_username %}
+            <div class="player-position-nick">
+                {% if player.position %}{{ player.position }}{% endif %}
+                {% if player.position and player.telegram_username %} · {% endif %}
+                {% if player.telegram_username %}@{{ player.telegram_username }}{% endif %}
+            </div>
+            {% endif %}
         </a>
-        <div class="player-role-badge {% if player.goalkeeper %}role-gk{% else %}role-field{% endif %}">
-            {% if player.goalkeeper %}🥅 Вратарь{% else %}⚽ Полевой{% endif %}
-        </div>
-        <div class="player-rating">{{ player.rating|stars }} {{ player.rating }}</div>
-        <div class="player-stats">
+        {% if player.trophies > 0 or player.goals > 0 %}
+        <div class="player-regalia">
             {% if player.trophies > 0 %}
                 <span class="trophy">🏆 {{ player.trophies }}</span>
             {% endif %}
@@ -80,7 +87,8 @@
                 <span class="goal">⚽️ {{ player.goals }}</span>
             {% endif %}
         </div>
-        <div class="player-emoji">{{ player.get_emoji }}</div>
+        {% endif %}
+        <div class="player-rating">{{ player.rating|stars }} {{ player.rating }}</div>
         <div class="player-select-btn" onclick="togglePlayer({{ player.id }}); event.stopPropagation();">
             {% if player.id in selected_ids %}
                 <div class="checkmark">✓ Выбран</div>

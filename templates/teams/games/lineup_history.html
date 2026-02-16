@@ -1,0 +1,55 @@
+{% extends 'teams/layout/base.html' %}
+
+{% block title %}История составов{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📋 История составов</h1>
+    <p class="subtitle">Раскладки команд в прошедших играх</p>
+</div>
+
+{% if games_with_lineups %}
+<div class="lineup-history-list">
+    {% for item in games_with_lineups %}
+    <div class="lineup-card">
+        <div class="lineup-header">
+            <a href="{% url 'game_detail' item.game.date_id %}">{{ item.game.date|date:"d.m.Y" }} — {{ item.game.team1_name }} vs {{ item.game.team2_name }}</a>
+            <span class="lineup-score">{{ item.game.team1_score }}:{{ item.game.team2_score }}</span>
+        </div>
+        <div class="lineup-teams">
+            <div class="lineup-team">
+                <div class="lineup-team-name">🔵 {{ item.game.team1_name }}</div>
+                <ul class="lineup-players">
+                    {% for p in item.team1_players %}
+                    <li><a href="{% url 'player_detail' p.url_id %}">{{ p.name }} <span class="player-role-inline">{% if p.goalkeeper %}🥅 Вр{% else %}⚽ Пол{% endif %}</span></a></li>
+                    {% empty %}
+                    <li class="empty">—</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="lineup-team">
+                <div class="lineup-team-name">🔴 {{ item.game.team2_name }}</div>
+                <ul class="lineup-players">
+                    {% for p in item.team2_players %}
+                    <li><a href="{% url 'player_detail' p.url_id %}">{{ p.name }} <span class="player-role-inline">{% if p.goalkeeper %}🥅 Вр{% else %}⚽ Пол{% endif %}</span></a></li>
+                    {% empty %}
+                    <li class="empty">—</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <p>Пока нет прошедших игр с составами.</p>
+    <a href="{% url 'games_list' %}" class="btn btn-primary">К списку игр</a>
+</div>
+{% endif %}
+
+<div class="actions-bar">
+    <a href="{% url 'games_list' %}" class="btn btn-secondary">← К списку игр</a>
+    <a href="{% url 'stats' %}" class="btn btn-secondary">Статистика</a>
+</div>
+{% endblock %}

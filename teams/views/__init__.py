@@ -14,12 +14,16 @@ from .games import (
     schedule,
     game_detail,
     game_edit,
+    game_delete,
     game_create,
     game_signup_add,
     game_signup_remove,
     signups_list,
 )
 from .team_picker import make_teams
+from .auth import auth_telegram
+from .stats import stats_page
+from .games import lineup_history
 
 __all__ = [
     'health',
@@ -33,9 +37,13 @@ __all__ = [
     'schedule',
     'game_detail',
     'game_edit',
+    'game_delete',
     'game_create',
     'game_signup_add',
     'game_signup_remove',
     'signups_list',
     'make_teams',
+    'auth_telegram',
+    'stats_page',
+    'lineup_history',
 ]

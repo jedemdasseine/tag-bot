@@ -220,6 +220,7 @@ body {
 .main {
     flex: 1;
     padding: 40px 0;
+    padding-bottom: calc(40px + var(--safe-area-bottom));
 }
 
 /* Page Header */
@@ -362,6 +363,11 @@ body {
     padding-left: 20px;
     padding-right: 20px;
     width: calc(100% + 40px);
+    overflow-x: hidden;
+}
+
+.player-name {
+    overflow-wrap: break-word;
 }
 
 .btn {
@@ -401,8 +407,10 @@ body {
 }
 
 .btn-small {
-    padding: 6px 12px;
-    font-size: 13px;
+    padding: 8px 14px;
+    font-size: 14px;
+    min-height: 44px;
+    min-width: 44px;
 }
 
 .btn-outline {
@@ -413,6 +421,20 @@ body {
 
 .btn-outline:hover {
     background: var(--light-gray);
+}
+
+.btn-danger {
+    background: #c62828;
+    color: var(--white);
+}
+
+.btn-danger:hover:not(:disabled) {
+    background: #b71c1c;
+    transform: translateY(-2px);
+}
+
+.actions-bar-form {
+    margin: 0;
 }
 
 .btn:disabled {
@@ -440,6 +462,8 @@ body {
     .players-grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        grid-auto-rows: minmax(180px, auto);
+        align-items: stretch;
         gap: 20px;
         margin-bottom: 40px;
         margin-left: 0;
@@ -450,6 +474,7 @@ body {
     .players-grid > * {
         margin: 0;
         max-width: none;
+        min-height: 0;
     }
 }
 
@@ -463,6 +488,62 @@ body {
     transition: all 0.3s;
     position: relative;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.player-card .player-name {
+    flex-shrink: 0;
+}
+
+/* Имя — max 2 строки, роль — сразу под ним */
+.player-name-wrap {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.3;
+    overflow-wrap: break-word;
+}
+
+.player-card .player-role-badge {
+    flex-shrink: 0;
+}
+
+.player-position-nick {
+    font-size: 12px;
+    color: var(--dark-gray);
+    opacity: 0.9;
+    margin-top: 4px;
+    flex-shrink: 0;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow-wrap: break-word;
+}
+
+.player-card.selected .player-position-nick {
+    opacity: 0.9;
+}
+
+.player-regalia {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 8px;
+    flex-shrink: 0;
+}
+
+.player-card .player-rating {
+    flex-shrink: 0;
+    margin-top: 6px;
+}
+
+.player-card .player-select-btn {
+    flex-shrink: 0;
 }
 
 /* Полевой — красная рамка (аватарка) */
@@ -1002,25 +1083,37 @@ body {
 @media (max-width: 768px) {
     .header-content {
         flex-direction: column;
-        flex-wrap: wrap;
         -webkit-flex-direction: column;
-        gap: 15px;
+        gap: 12px;
     }
 
     .nav {
-        flex-direction: column;
-        -webkit-flex-direction: column;
+        flex-direction: row;
+        -webkit-flex-direction: row;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
         width: 100%;
-        gap: 10px;
+        gap: 8px;
+        padding-bottom: 4px;
+    }
+
+    .nav::-webkit-scrollbar {
+        display: none;
     }
 
     .nav-link {
+        flex-shrink: 0;
         text-align: center;
-        padding: 12px 16px;
+        padding: 10px 14px;
         min-height: 44px;
         display: flex;
         align-items: center;
         justify-content: center;
+        font-size: 14px;
+        white-space: nowrap;
     }
 
     .logo {
@@ -1062,11 +1155,18 @@ body {
     }
 }
 
-/* Телефоны */
+/* Телефоны (Samsung A, Xiaomi, Pixel, iPhone 14 Pro Max и меньше) */
 @media (max-width: 576px) {
     .container {
         padding-left: 16px;
         padding-right: 16px;
+        padding-left: calc(16px + var(--safe-area-left));
+        padding-right: calc(16px + var(--safe-area-right));
+    }
+
+    .main {
+        padding-top: 24px;
+        padding-bottom: calc(24px + var(--safe-area-bottom));
     }
 
     .page-layout {
@@ -1089,29 +1189,111 @@ body {
     .side-menu-header h2 {
         font-size: 16px;
     }
+
+    .schedule-card-link {
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 16px;
+    }
+
+    .schedule-date {
+        min-width: 60px;
+    }
+
+    .schedule-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .signup-list-scroll {
+        max-height: 220px;
+    }
 }
 
-/* Маленькие телефоны */
+/* iPhone 14/15, Xiaomi 13, Samsung S23 (390px) и меньше */
 @media (max-width: 480px) {
     .logo-text {
         font-size: 18px;
     }
 
+    .page-header {
+        margin-bottom: 20px;
+    }
+
     .page-header h1 {
-        font-size: 24px;
+        font-size: 22px;
+    }
+
+    .page-header .btn {
+        width: 100%;
+        max-width: 280px;
     }
 
     .players-grid {
         grid-template-columns: 1fr 1fr;
         gap: 10px;
     }
+
+    .player-card {
+        min-width: 0;
+    }
+
+    .signup-section {
+        padding: 16px;
+    }
+
+    .signup-section h2 {
+        font-size: 18px;
+    }
+
+    .game-info-card {
+        padding: 20px;
+    }
+
+    .teams-stats-section .team-stats {
+        padding: 16px;
+    }
+
+    .actions-bar {
+        flex-direction: column;
+    }
+
+    .actions-bar .btn {
+        width: 100%;
+    }
+
+    .stats-tabs-nav {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        flex-wrap: nowrap;
+    }
+
+    .stats-tab-btn {
+        flex-shrink: 0;
+        padding: 10px 16px;
+        font-size: 14px;
+    }
+
+    .form-actions,
+    .form-actions-delete {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .form-actions .btn,
+    .form-actions-delete .btn {
+        flex: 1 1 auto;
+        min-width: 120px;
+    }
 }
 
-/* Очень маленькие экраны (модели 2015–2018 и компактные телефоны) */
+/* iPhone SE, Galaxy A серия (360px и меньше) */
 @media (max-width: 360px) {
     .container {
         padding-left: 12px;
         padding-right: 12px;
+        padding-left: calc(12px + var(--safe-area-left));
+        padding-right: calc(12px + var(--safe-area-right));
     }
 
     .logo-text {
@@ -1132,12 +1314,12 @@ body {
     }
 
     .player-card {
-        padding: 10px;
+        padding: 12px;
     }
 
     .nav-link {
         padding: 10px 12px;
-        font-size: 14px;
+        font-size: 13px;
     }
 
     .schedule-day {
@@ -1148,9 +1330,26 @@ body {
     .score-separator-large {
         font-size: 40px;
     }
+
+    .signup-list-scroll {
+        max-height: 180px;
+    }
+
+    .teams-stats-section {
+        gap: 16px;
+    }
+
+    .player-stats-row {
+        flex-wrap: wrap;
+    }
+
+    .stats-display {
+        width: 100%;
+        margin-top: 4px;
+    }
 }
 
-/* Минимальная ширина (старые и компактные устройства) */
+/* iPhone 5/SE (320px), самые компактные */
 @media (max-width: 320px) {
     .page-layout {
         margin-left: -12px;
@@ -1170,6 +1369,23 @@ body {
 
     .score-value {
         font-size: 28px;
+    }
+
+    .nav-link {
+        padding: 10px;
+        font-size: 12px;
+    }
+
+    .btn-small {
+        padding: 10px;
+        font-size: 13px;
+    }
+}
+
+/* iPhone 14 Pro Max, большие Android (428px) — тонкая настройка */
+@media (min-width: 390px) and (max-width: 428px) {
+    .signup-list-scroll {
+        max-height: 260px;
     }
 }
 
@@ -1532,6 +1748,52 @@ body {
     font-family: inherit;
 }
 
+.form-hint {
+    font-size: 12px;
+    color: var(--dark-gray);
+    opacity: 0.8;
+    margin-left: 8px;
+}
+
+.score-display {
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.empty-stats-hint {
+    grid-column: 1 / -1;
+    padding: 16px;
+    background: #fff8e1;
+    border-radius: 8px;
+    color: #5d4037;
+    margin-bottom: 10px;
+}
+
+.lineup-empty-hint {
+    grid-column: 1 / -1;
+    padding: 24px;
+    background: #e3f2fd;
+    border-radius: 8px;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.lineup-empty-hint p {
+    margin-bottom: 12px;
+}
+
+.lineup-empty-hint p:last-child {
+    margin-bottom: 0;
+}
+
+.block-empty-save-hint {
+    padding: 12px 16px;
+    background: #ffebee;
+    border-radius: 8px;
+    color: #c62828;
+    margin-bottom: 16px;
+}
+
 .teams-stats-section {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -1676,8 +1938,27 @@ body {
 .form-actions {
     display: flex;
     justify-content: center;
+    align-items: center;
     gap: 15px;
     margin-top: 30px;
+    flex-wrap: wrap;
+}
+
+.form-actions form {
+    margin: 0;
+    display: inline-flex;
+}
+
+.form-actions-delete {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--light-gray);
+    display: flex;
+    justify-content: center;
+}
+
+.form-actions-delete form {
+    margin: 0;
 }
 
 /* Games List */
@@ -1976,15 +2257,37 @@ body {
     color: var(--dark-gray);
 }
 
+.signup-header {
+    margin-bottom: 8px;
+}
+
+.signup-count {
+    font-size: 14px;
+    color: var(--dark-gray);
+}
+
 .signup-list {
     margin-bottom: 20px;
+}
+
+.signup-list-scroll {
+    max-height: 280px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid var(--light-gray);
+    border-radius: 8px;
+    background: var(--white);
+}
+
+.signup-list-scroll .signup-row {
+    padding: 8px 12px;
 }
 
 .signup-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 8px;
     padding: 10px 0;
     border-bottom: 1px solid var(--light-gray);
 }
@@ -1995,6 +2298,97 @@ body {
 
 .signup-player {
     font-weight: 500;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.signup-player-name {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: break-word;
+}
+
+.signup-player-role {
+    font-size: 12px;
+    font-weight: normal;
+    color: var(--dark-gray);
+    opacity: 0.9;
+}
+
+.player-role-small {
+    font-size: 11px;
+    display: block;
+    color: var(--dark-gray);
+    opacity: 0.85;
+    font-weight: normal;
+}
+
+.signup-card-player .signup-card-name {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: break-word;
+}
+
+.player-role-inline {
+    font-size: 11px;
+    color: var(--dark-gray);
+    opacity: 0.85;
+    font-weight: normal;
+}
+
+.signup-form-inline .btn {
+    flex-shrink: 0;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 10px;
+}
+
+.signup-select-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+@media (min-width: 480px) {
+    .signup-select-wrap {
+        flex-direction: row;
+        align-items: center;
+    }
+}
+
+.signup-select {
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    min-width: 0;
+    max-width: 100%;
+    font-size: 16px;
+}
+
+@media (max-width: 480px) {
+    .signup-select {
+        -webkit-appearance: menulist-button;
+        height: 44px;
+    }
+}
+
+/* Предотвращение авто-зума iOS при фокусе (font-size >= 16px) */
+@media (max-width: 576px) {
+    input[type="text"],
+    input[type="search"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+        font-size: 16px;
+    }
 }
 
 .signup-form-inline {
@@ -2046,4 +2440,263 @@ body {
     border-radius: 6px;
     border: 1px solid #ccc;
     min-width: 200px;
+}
+
+.signup-one-tap-hint {
+    margin: 0 0 12px 0;
+    color: var(--dark-gray);
+}
+
+.signup-one-tap .btn-large {
+    padding: 14px 28px;
+    font-size: 18px;
+}
+
+.stats-tabs {
+    margin-bottom: 24px;
+}
+
+.stats-tabs-nav {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid var(--light-gray);
+}
+
+.stats-tab-btn {
+    padding: 10px 20px;
+    border: none;
+    background: none;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--dark-gray);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: color 0.2s, border-color 0.2s;
+}
+
+.stats-tab-btn:hover {
+    color: var(--primary-red);
+}
+
+.stats-tab-btn.active {
+    color: var(--primary-red);
+    border-bottom-color: var(--primary-red);
+}
+
+.stats-tab-pane {
+    display: none;
+}
+
+.stats-tab-pane.active {
+    display: block;
+}
+
+.stats-overview {
+    margin-bottom: 24px;
+}
+
+.stats-overview-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+@media (max-width: 500px) {
+    .stats-overview-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.stats-overview-item {
+    background: var(--white);
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    text-align: center;
+}
+
+.stats-overview-value {
+    display: block;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--primary-red);
+}
+
+.stats-overview-label {
+    font-size: 14px;
+    color: var(--dark-gray);
+}
+
+.stats-section-title {
+    font-size: 18px;
+    margin-bottom: 12px;
+    color: var(--dark-gray);
+}
+
+.stats-games-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.stats-game-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--white);
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.stats-game-item:hover {
+    transform: translateX(4px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.stats-game-date {
+    min-width: 70px;
+    font-weight: 500;
+    color: var(--dark-gray);
+}
+
+.stats-game-teams {
+    flex: 1;
+}
+
+.stats-game-score {
+    font-weight: 700;
+    color: var(--primary-red);
+}
+
+.stats-two-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+@media (max-width: 600px) {
+    .stats-two-cols {
+        grid-template-columns: 1fr;
+    }
+}
+
+.stat-block h2 {
+    font-size: 18px;
+    margin-bottom: 12px;
+    color: var(--dark-gray);
+}
+
+.top-list {
+    list-style: decimal;
+    padding-left: 20px;
+}
+
+.top-list li {
+    padding: 6px 0;
+    border-bottom: 1px solid var(--light-gray);
+}
+
+.top-list li:last-child {
+    border-bottom: none;
+}
+
+.top-value {
+    float: right;
+    font-weight: 600;
+    color: var(--primary-red);
+}
+
+.stat-card-full {
+    grid-column: 1 / -1;
+}
+
+.form-ratings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.form-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 8px;
+    background: var(--light-gray);
+    border-radius: 8px;
+    text-decoration: none;
+    color: inherit;
+    font-weight: 600;
+    transition: background 0.2s;
+}
+
+.form-dot:hover {
+    background: var(--primary-red);
+    color: white;
+}
+
+.lineup-history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.lineup-card {
+    background: var(--white);
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    border-left: 4px solid var(--primary-red);
+}
+
+.lineup-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.lineup-header a {
+    font-weight: 600;
+    text-decoration: none;
+    color: inherit;
+}
+
+.lineup-score {
+    font-weight: 700;
+    color: var(--primary-red);
+}
+
+.lineup-teams {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.lineup-team-name {
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--dark-gray);
+}
+
+.lineup-players {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.lineup-players li {
+    padding: 4px 0;
+}
+
+.lineup-players li.empty {
+    color: var(--dark-gray);
 }

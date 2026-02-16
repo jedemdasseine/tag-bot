@@ -14,7 +14,7 @@
     <div class="game-card">
         <div class="game-header">
             <div class="game-date">{{ game.date|date:"d.m.Y" }}</div>
-            <a href="{% url 'game_detail' game.id %}" class="game-link">Подробнее →</a>
+            <a href="{% url 'game_detail' game.date_id %}" class="game-link">Подробнее →</a>
         </div>
         <div class="game-score">
             <div class="score-team">

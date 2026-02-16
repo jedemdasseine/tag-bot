@@ -1,0 +1,46 @@
+{% extends "admin/change_list.html" %}
+{% load i18n admin_urls static admin_list %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+/* Визуальное разделение групп: Полевые и Вратари */
+#result_list tbody tr.player-group-field {
+    background-color: #e3f2fd !important;
+}
+#result_list tbody tr.player-group-field:hover {
+    background-color: #bbdefb !important;
+}
+#result_list tbody tr.player-group-goalkeeper {
+    background-color: #fff3e0 !important;
+}
+#result_list tbody tr.player-group-goalkeeper:hover {
+    background-color: #ffe0b2 !important;
+}
+/* Разделитель между группами */
+#result_list tbody tr.player-group-goalkeeper.first-in-group {
+    border-top: 3px solid #ff9800;
+}
+</style>
+{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var table = document.querySelector('#result_list tbody') || document.querySelector('.results tbody');
+    if (!table) return;
+    var rows = table.querySelectorAll('tr');
+    var lastWasGoalkeeper = null;
+    rows.forEach(function(row, i) {
+        var gkCheckbox = row.querySelector('input[name*="goalkeeper"]');
+        var isGoalkeeper = gkCheckbox ? gkCheckbox.checked : false;
+        row.classList.add(isGoalkeeper ? 'player-group-goalkeeper' : 'player-group-field');
+        if (isGoalkeeper && lastWasGoalkeeper === false) {
+            row.classList.add('first-in-group');
+        }
+        lastWasGoalkeeper = isGoalkeeper;
+    });
+});
+</script>
+{% endblock %}

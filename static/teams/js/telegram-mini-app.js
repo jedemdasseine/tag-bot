@@ -51,6 +51,24 @@
         if (WebApp.enableClosingConfirmation) {
             WebApp.enableClosingConfirmation();
         }
+
+        if (WebApp.initData) {
+            var apiUrl = '/api/auth/telegram/';
+            var csrfToken = document.cookie.replace(/(?:(?:^|.*;\s*)csrftoken\s*=\s*([^;]*).*$)|^.*$/, '$1');
+            fetch(apiUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                credentials: 'same-origin',
+                body: JSON.stringify({ init_data: WebApp.initData })
+            }).then(function (r) { return r.json(); }).then(function (data) {
+                if (data.ok && data.player_id) {
+                    document.body.setAttribute('data-telegram-player-id', data.player_id);
+                }
+            }).catch(function () {});
+        }
     }
 
     function runWhenReady() {

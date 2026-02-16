@@ -4,9 +4,9 @@ import json
 import os
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
-from aiogram import Bot, Dispatcher
+from aiogram import Bot, Dispatcher, F
 from aiogram.types import Message, InlineKeyboardMarkup, InlineKeyboardButton, CallbackQuery
-from aiogram.filters import Command, F
+from aiogram.filters import Command
 from dotenv import load_dotenv
 from typing import Dict, List, Tuple, Any
 

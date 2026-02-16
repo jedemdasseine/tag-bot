@@ -1,0 +1,109 @@
+{% extends 'teams/layout/base.html' %}
+
+{% block title %}Статистика{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📊 Статистика</h1>
+</div>
+
+<div class="stats-tabs">
+    <div class="stats-tabs-nav" role="tablist">
+        <button type="button" class="stats-tab-btn active" data-tab="all" role="tab">По всем играм</button>
+        <button type="button" class="stats-tab-btn" data-tab="goals" role="tab">Голы и ассисты</button>
+    </div>
+
+    <div id="tab-all" class="stats-tab-pane active" role="tabpanel">
+        <div class="stats-overview">
+            <div class="stats-overview-grid">
+                <div class="stats-overview-item">
+                    <span class="stats-overview-value">{{ total_games }}</span>
+                    <span class="stats-overview-label">игр всего</span>
+                </div>
+                <div class="stats-overview-item">
+                    <span class="stats-overview-value">{{ total_goals }}</span>
+                    <span class="stats-overview-label">голов забито</span>
+                </div>
+                <div class="stats-overview-item">
+                    <span class="stats-overview-value">{{ total_assists }}</span>
+                    <span class="stats-overview-label">ассистов</span>
+                </div>
+            </div>
+        </div>
+        {% if games %}
+        <h2 class="stats-section-title">История игр</h2>
+        <div class="stats-games-list">
+            {% for game in games %}
+            <a href="{% url 'game_detail' game.date_id %}" class="stats-game-item">
+                <span class="stats-game-date">{{ game.date|date:"d.m.Y" }}</span>
+                <span class="stats-game-teams">{{ game.team1_name }} vs {{ game.team2_name }}</span>
+                <span class="stats-game-score">{{ game.team1_score }}:{{ game.team2_score }}</span>
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <div id="tab-goals" class="stats-tab-pane" role="tabpanel" hidden>
+        <div class="stats-two-cols">
+            <div class="stat-block">
+                <h2>⚽ Топ бомбардиров</h2>
+                {% if top_scorers %}
+                <ol class="top-list">
+                    {% for item in top_scorers %}
+                    <li>
+                        <a href="{% url 'player_detail' item.player.url_id %}">{{ item.player.name }}</a>
+                        <span class="top-value">{{ item.goals }} голов</span>
+                    </li>
+                    {% endfor %}
+                </ol>
+                {% else %}
+                <p class="empty-hint">Пока нет данных. Сыграйте игры и заполните статистику.</p>
+                {% endif %}
+            </div>
+            <div class="stat-block">
+                <h2>🎯 Топ ассистентов</h2>
+                {% if top_assisters %}
+                <ol class="top-list">
+                    {% for item in top_assisters %}
+                    <li>
+                        <a href="{% url 'player_detail' item.player.url_id %}">{{ item.player.name }}</a>
+                        <span class="top-value">{{ item.assists }} ассистов</span>
+                    </li>
+                    {% endfor %}
+                </ol>
+                {% else %}
+                <p class="empty-hint">Пока нет данных.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="back-link">
+    <a href="{% url 'status' %}" class="btn btn-primary">← К статусу игроков</a>
+</div>
+
+{% block scripts %}
+{{ block.super }}
+<script>
+(function() {
+    var btns = document.querySelectorAll('.stats-tab-btn');
+    var panes = document.querySelectorAll('.stats-tab-pane');
+    btns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var tab = btn.getAttribute('data-tab');
+            btns.forEach(function(b) { b.classList.remove('active'); });
+            panes.forEach(function(p) {
+                p.classList.remove('active');
+                p.hidden = (p.id !== 'tab-' + tab);
+            });
+            btn.classList.add('active');
+            document.getElementById('tab-' + tab).classList.add('active');
+            document.getElementById('tab-' + tab).hidden = false;
+        });
+    });
+})();
+</script>
+{% endblock %}
+{% endblock %}

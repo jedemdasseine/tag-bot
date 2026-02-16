@@ -1,17 +1,44 @@
 from django.contrib import admin
+from django.contrib.admin import SimpleListFilter
 from .models import Player, Game, GamePlayerStats, GameSignup
+
+
+class PlayerRoleListFilter(SimpleListFilter):
+    """Фильтр по роли: Полевые / Вратари."""
+    title = 'Роль'
+    parameter_name = 'role'
+
+    def lookups(self, request, model_admin):
+        return (
+            ('field', '⚽ Полевые'),
+            ('goalkeeper', '🥅 Вратари'),
+        )
+
+    def queryset(self, request, queryset):
+        if self.value() == 'field':
+            return queryset.filter(goalkeeper=False)
+        if self.value() == 'goalkeeper':
+            return queryset.filter(goalkeeper=True)
+        return queryset
 
 
 @admin.register(Player)
 class PlayerAdmin(admin.ModelAdmin):
-    list_display = ('name', 'telegram_username', 'telegram_id', 'rating', 'trophies', 'goals', 'goalkeeper', 'get_emoji_display')
-    list_filter = ('rating', 'trophies', 'goals', 'goalkeeper')
+    change_list_template = 'admin/teams/player/change_list.html'
+    list_display = ('name', 'telegram_username', 'encoded_id', 'telegram_id', 'rating', 'trophies', 'goals', 'goalkeeper', 'get_emoji_display')
+    list_editable = ('goalkeeper',)  # Менять Вратарь/Полевой прямо в списке
+    list_filter = (PlayerRoleListFilter, 'rating', 'trophies', 'goals')
     search_fields = ('name', 'position', 'notes', 'telegram_id', 'telegram_username')
-    ordering = ('-rating', 'name')
+    ordering = ('goalkeeper', '-rating', 'name')  # Сначала полевые, потом вратари — группы вместе
     
     fieldsets = (
         ('Основная информация', {
-            'fields': ('name', 'rating', 'trophies', 'goals', 'goalkeeper', 'position')
+            'fields': ('name', 'rating', 'trophies', 'goals', 'position'),
+            'description': 'Голы синхронизируются из статистики матчей. Роль — в списке игроков (колонка Вратарь ✓/☐).'
+        }),
+        ('Роль на поле', {
+            'fields': ('goalkeeper',),
+            'description': '✓ Вратарь / ☐ Полевой'
         }),
         ('Связь с Telegram', {
             'fields': ('telegram_username', 'telegram_id',),
