@@ -2,7 +2,7 @@
 """Формирование команд из выбранных игроков."""
 from django.shortcuts import render
 from teams.models import Player
-from teams.services import balance_teams, SelectionService
+from teams.services import balance_teams, effective_team_rating, SelectionService
 
 
 def make_teams(request):
@@ -18,8 +18,8 @@ def make_teams(request):
     context = {
         'team1': team1,
         'team2': team2,
-        'team1_rating': sum(p.rating for p in team1),
-        'team2_rating': sum(p.rating for p in team2),
+        'team1_rating': effective_team_rating(team1),
+        'team2_rating': effective_team_rating(team2),
         'difference': difference,
     }
     return render(request, 'teams/team_picker/teams.html', context)

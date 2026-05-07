@@ -37,7 +37,12 @@ class PlayerService:
         """
         qs = Player.objects.all()
         if search_query and search_query.strip():
-            q = Q(name__icontains=search_query.strip()) | Q(position__icontains=search_query.strip())
+            normalized = search_query.strip().lstrip('@')
+            q = (
+                Q(name__icontains=search_query.strip()) |
+                Q(position__icontains=search_query.strip()) |
+                Q(telegram_username__icontains=normalized)
+            )
             qs = qs.filter(q)
         if sort_by == 'rating':
             qs = qs.order_by('-rating', 'name')

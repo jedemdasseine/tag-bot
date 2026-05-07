@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """Балансировка команд: распределение игроков по рейтингу с точностью до 0.1."""
 
-FIELD_PLAYERS_PER_TEAM = 7
+FIELD_PLAYERS_PER_TEAM = 8
 GOALKEEPERS_PER_TEAM = 1
-MAX_PLAYERS_PER_TEAM = FIELD_PLAYERS_PER_TEAM + GOALKEEPERS_PER_TEAM  # 8
+MAX_PLAYERS_PER_TEAM = FIELD_PLAYERS_PER_TEAM + GOALKEEPERS_PER_TEAM  # 9
 MIN_DIFFERENCE = 0.1  # Хороший баланс — разница не более 0.1
 
 
@@ -18,6 +18,11 @@ def _effective_rating(player):
     # Навыки 6–60 дают дробную часть 0.01–0.1
     fraction = round((skills - 30) / 300, 2)
     return round(base + fraction, 1)
+
+
+def effective_team_rating(players):
+    """Сумма эффективного рейтинга команды с точностью до 0.1."""
+    return round(sum(_effective_rating(player) for player in players), 1)
 
 
 def _improve_balance(team1, team2, get_rating):
@@ -50,7 +55,7 @@ def _improve_balance(team1, team2, get_rating):
 def balance_teams(players):
     """
     Балансировка команд с точностью до 0.1 (минимум разницы 0.1).
-    По 7 полевых и до 1 вратаря в каждой команде. Учитываются навыки для finer balance.
+    По 8 полевых и до 1 вратаря в каждой команде (18 игроков). Учитываются навыки для finer balance.
     """
     if len(players) < 2:
         return players, [], 0

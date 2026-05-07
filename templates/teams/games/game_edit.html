@@ -57,10 +57,11 @@
             <div class="players-stats-list">
                 {% for stat in team1_stats %}
                 <div class="player-stats-row">
-                    <div class="player-info">
-                        <strong>{{ stat.player.name }}</strong>
-                        <span class="player-rating-small">⭐ {{ stat.player.rating }}</span>
-                    </div>
+                <div class="player-info">
+                    <strong>{% if stat.player.telegram_username %}@{{ stat.player.telegram_username }}{% else %}{{ stat.player.name }}{% endif %}</strong>
+                    <span class="player-role-small">{% if stat.player.goalkeeper %}🥅 Вр{% else %}⚽ Пол{% endif %}</span>
+                    <span class="player-rating-small">⭐ {{ stat.player.rating }}</span>
+                </div>
                     <div class="stats-inputs">
                         <div class="input-group">
                             <label>Голы:</label>
@@ -91,10 +92,11 @@
             <div class="players-stats-list">
                 {% for stat in team2_stats %}
                 <div class="player-stats-row">
-                    <div class="player-info">
-                        <strong>{{ stat.player.name }}</strong>
-                        <span class="player-rating-small">⭐ {{ stat.player.rating }}</span>
-                    </div>
+                <div class="player-info">
+                    <strong>{% if stat.player.telegram_username %}@{{ stat.player.telegram_username }}{% else %}{{ stat.player.name }}{% endif %}</strong>
+                    <span class="player-role-small">{% if stat.player.goalkeeper %}🥅 Вр{% else %}⚽ Пол{% endif %}</span>
+                    <span class="player-rating-small">⭐ {{ stat.player.rating }}</span>
+                </div>
                     <div class="stats-inputs">
                         <div class="input-group">
                             <label>Голы:</label>

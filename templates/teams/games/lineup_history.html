@@ -21,7 +21,7 @@
                 <div class="lineup-team-name">🔵 {{ item.game.team1_name }}</div>
                 <ul class="lineup-players">
                     {% for p in item.team1_players %}
-                    <li><a href="{% url 'player_detail' p.url_id %}">{{ p.name }} <span class="player-role-inline">{% if p.goalkeeper %}🥅 Вр{% else %}⚽ Пол{% endif %}</span></a></li>
+                    <li class="lineup-player-block"><a href="{% url 'player_detail' p.url_id %}"><span class="lineup-nickname">{% if p.telegram_username %}@{{ p.telegram_username }}{% else %}{{ p.name }}{% endif %}</span><span class="player-role-inline">{% if p.goalkeeper %}🥅 Вр{% else %}⚽ Пол{% endif %}</span>{% if p.trophies > 0 or p.goals > 0 %}<span class="lineup-regalia">{% if p.trophies > 0 %}🏆{{ p.trophies }}{% endif %}{% if p.trophies > 0 and p.goals > 0 %} {% endif %}{% if p.goals > 0 %}⚽️{{ p.goals }}{% endif %}</span>{% endif %}</a></li>
                     {% empty %}
                     <li class="empty">—</li>
                     {% endfor %}
@@ -31,7 +31,7 @@
                 <div class="lineup-team-name">🔴 {{ item.game.team2_name }}</div>
                 <ul class="lineup-players">
                     {% for p in item.team2_players %}
-                    <li><a href="{% url 'player_detail' p.url_id %}">{{ p.name }} <span class="player-role-inline">{% if p.goalkeeper %}🥅 Вр{% else %}⚽ Пол{% endif %}</span></a></li>
+                    <li class="lineup-player-block"><a href="{% url 'player_detail' p.url_id %}"><span class="lineup-nickname">{% if p.telegram_username %}@{{ p.telegram_username }}{% else %}{{ p.name }}{% endif %}</span><span class="player-role-inline">{% if p.goalkeeper %}🥅 Вр{% else %}⚽ Пол{% endif %}</span>{% if p.trophies > 0 or p.goals > 0 %}<span class="lineup-regalia">{% if p.trophies > 0 %}🏆{{ p.trophies }}{% endif %}{% if p.trophies > 0 and p.goals > 0 %} {% endif %}{% if p.goals > 0 %}⚽️{{ p.goals }}{% endif %}</span>{% endif %}</a></li>
                     {% empty %}
                     <li class="empty">—</li>
                     {% endfor %}

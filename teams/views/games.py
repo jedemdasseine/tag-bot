@@ -7,7 +7,7 @@ from django.contrib import messages
 
 from teams.models import Player, Game, GameSignup
 from teams.utils import db_retry
-from teams.services import balance_teams, GameService, SelectionService
+from teams.services import balance_teams, effective_team_rating, GameService, SelectionService
 
 
 def games_list(request):
@@ -91,8 +91,8 @@ def game_create(request):
     context = {
         'team1': team1,
         'team2': team2,
-        'team1_rating': sum(p.rating for p in team1),
-        'team2_rating': sum(p.rating for p in team2),
+        'team1_rating': effective_team_rating(team1),
+        'team2_rating': effective_team_rating(team2),
         'difference': difference,
         'default_date': str(date.today()),
     }

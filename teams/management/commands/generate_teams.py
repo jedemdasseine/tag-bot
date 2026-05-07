@@ -1,6 +1,6 @@
 """
 Генерация составов для ближайшей игры по записям на игру.
-Команды: по 7 полевых и до 1 вратаря в каждой (Белые / Черные).
+Команды: по 8 полевых и до 1 вратаря в каждой (18 игроков, Белые / Черные).
 
 Запись в Telegram: в чате пишут "+" (запись открыта с понедельника 12:00 по Москве).
 Записи хранятся в signups_next.json; маппинг Telegram → игрок — в telegram_players.json.
@@ -11,7 +11,8 @@
 """
 import json
 from pathlib import Path
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 from django.core.management.base import BaseCommand
 from teams.models import Game, GamePlayerStats, GameSignup, Player
 from teams.services import balance_teams
@@ -19,12 +20,18 @@ from teams.services import balance_teams
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 SIGNUPS_FILE = PROJECT_ROOT / "signups_next.json"
 TELEGRAM_PLAYERS_FILE = PROJECT_ROOT / "telegram_players.json"
+MOSCOW = ZoneInfo("Europe/Moscow")
 
 
 def next_friday(from_date: date) -> date:
     """Ближайшая пятница (включая сегодня)."""
     days = (4 - from_date.weekday()) % 7
     return from_date + timedelta(days=days)
+
+
+def moscow_today() -> date:
+    """Текущая дата по Москве."""
+    return datetime.now(MOSCOW).date()
 
 
 def load_signups_from_file():
@@ -125,7 +132,7 @@ class Command(BaseCommand):
                 self.stdout.write(self.style.ERROR('Неверный формат даты. Используйте YYYY-MM-DD.'))
                 return
         else:
-            game_date = next_friday(date.today())
+            game_date = next_friday(moscow_today())
 
         dry_run = options.get('dry_run', False)
 

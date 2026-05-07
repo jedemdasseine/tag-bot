@@ -49,7 +49,8 @@
                 {% for player in team1 %}
                 <div class="player-stats-row">
                     <div class="player-info">
-                        <strong>{{ player.name }}</strong>
+                        <strong>{% if player.telegram_username %}@{{ player.telegram_username }}{% else %}{{ player.name }}{% endif %}</strong>
+                        <span class="player-role-small">{% if player.goalkeeper %}🥅 Вр{% else %}⚽ Пол{% endif %}</span>
                         <span class="player-rating-small">⭐ {{ player.rating }}</span>
                     </div>
                     <div class="stats-inputs">
@@ -83,7 +84,8 @@
                 {% for player in team2 %}
                 <div class="player-stats-row">
                     <div class="player-info">
-                        <strong>{{ player.name }}</strong>
+                        <strong>{% if player.telegram_username %}@{{ player.telegram_username }}{% else %}{{ player.name }}{% endif %}</strong>
+                        <span class="player-role-small">{% if player.goalkeeper %}🥅 Вр{% else %}⚽ Пол{% endif %}</span>
                         <span class="player-rating-small">⭐ {{ player.rating }}</span>
                     </div>
                     <div class="stats-inputs">

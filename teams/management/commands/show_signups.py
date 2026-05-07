@@ -30,6 +30,8 @@ class Command(BaseCommand):
         self.stdout.write('')
         for s in signups:
             tid = s.get('telegram_id', '')
+            if not tid:
+                continue
             first = (s.get('first_name') or '').strip()
             last = (s.get('last_name') or '').strip()
             name = (first + ' ' + last).strip() or first or '—'

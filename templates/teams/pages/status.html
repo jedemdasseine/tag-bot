@@ -12,19 +12,16 @@
     {% for player in players %}
     <div class="status-item">
         <a href="{% url 'player_detail' player.url_id %}" class="status-name-link">
-            <div class="status-name">{{ player.name }}</div>
+            <div class="status-nickname">{% if player.telegram_username %}@{{ player.telegram_username }}{% else %}{{ player.name }}{% endif %}</div>
+            <div class="status-role">{% if player.goalkeeper %}🥅 Вратарь{% else %}⚽ Полевой{% endif %}{% if player.position %} · {{ player.position }}{% endif %}</div>
+            {% if player.trophies > 0 or player.goals > 0 %}
+            <div class="status-regalia status-regalia-column">
+                {% if player.trophies > 0 %}<span class="detail-badge trophy-badge">🏆 {{ player.trophies }}</span>{% endif %}
+                {% if player.goals > 0 %}<span class="detail-badge goal-badge">⚽️ {{ player.goals }}</span>{% endif %}
+            </div>
+            {% endif %}
         </a>
         <div class="status-rating">⭐ {{ player.rating }}</div>
-        <span class="status-role" title="{% if player.goalkeeper %}Вратарь{% else %}Полевой{% endif %}">{% if player.goalkeeper %}🥅{% else %}⚽{% endif %}</span>
-        <div class="status-details">
-            {% if player.trophies > 0 %}
-                <span class="detail-badge trophy-badge">🏆 {{ player.trophies }}</span>
-            {% endif %}
-            {% if player.goals > 0 %}
-                <span class="detail-badge goal-badge">⚽️ {{ player.goals }}</span>
-            {% endif %}
-        </div>
-        <div class="status-emoji">{{ player.get_emoji }}</div>
     </div>
     {% endfor %}
 </div>

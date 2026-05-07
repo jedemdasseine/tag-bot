@@ -30,9 +30,9 @@ class SkillAssessmentService:
             return None
 
         n = len(stats)
-        total_goals = sum(s[0] for s in stats)
-        total_assists = sum(s[1] for s in stats)
-        avg_rating = sum(s[2] for s in stats) / n
+        total_goals = sum(s[0] or 0 for s in stats)
+        total_assists = sum(s[1] or 0 for s in stats)
+        avg_rating = sum((s[2] if s[2] is not None else 5) for s in stats) / n
         goals_per_game = total_goals / n
         assists_per_game = total_assists / n
 
@@ -65,7 +65,8 @@ class SkillAssessmentService:
         technique = max(5, min(9, technique))
 
         # Постоянство (низкая дисперсия оценок) → выносливость (stamina)
-        variance = sum((s[2] - avg_rating) ** 2 for s in stats) / n if n > 1 else 0
+        r_list = [(s[2] if s[2] is not None else 5) for s in stats]
+        variance = sum((r - avg_rating) ** 2 for r in r_list) / n if n > 1 else 0
         stamina = 7 if variance < 1.5 else (6 if variance < 2.5 else 5)
 
         # Вовлечённость (голы+ассисты) → скорость (speed) — участие в атаке

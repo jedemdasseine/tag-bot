@@ -2,13 +2,14 @@ import asyncio
 import logging
 import json
 import os
-from datetime import date, datetime, timedelta
-from zoneinfo import ZoneInfo
+import re
+from datetime import datetime, timedelta
 from aiogram import Bot, Dispatcher, F
-from aiogram.types import Message, InlineKeyboardMarkup, InlineKeyboardButton, CallbackQuery
+from aiogram.types import Message, InlineKeyboardMarkup, InlineKeyboardButton, CallbackQuery, ErrorEvent
 from aiogram.filters import Command
 from dotenv import load_dotenv
 from typing import Dict, List, Tuple, Any
+from zoneinfo import ZoneInfo
 
 # Загружаем переменные окружения
 load_dotenv()
@@ -22,18 +23,21 @@ logger = logging.getLogger(__name__)
 
 # Получаем токен бота из переменных окружения
 BOT_TOKEN = os.getenv('BOT_TOKEN')
-CHAT_ID = os.getenv('CHAT_ID')
+CHAT_ID = (os.getenv('CHAT_ID') or '').strip() or None
 
 # Инициализация бота и диспетчера
 bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher()
 
+
+@dp.error()
+async def global_error_handler(event: ErrorEvent):
+    """Перехват необработанных ошибок — бот не падает при сбое в обработчике."""
+    logger.error('Ошибка в обработчике: %s', event.exception, exc_info=True)
+
 # Путь к файлу БД
 DB_FILE = "players_db.json"
 SIGNUPS_FILE = "signups_next.json"
-TELEGRAM_PLAYERS_FILE = "telegram_players.json"
-
-# Москва для окна записи: понедельник 12:00 — среда 12:00
 MOSCOW = ZoneInfo("Europe/Moscow")
 
 # База данных игроков (загружается из JSON)
@@ -82,21 +86,21 @@ def _moscow_now() -> datetime:
 def is_signup_open() -> bool:
     """Запись открыта: понедельник 12:00 — среда 12:00 по Москве."""
     now = _moscow_now()
-    weekday = now.weekday()  # 0=Mon, 2=Wed
-    hour = now.hour
-    if weekday == 0:
-        return hour >= 12
-    if weekday == 1:
+    wd, h = now.weekday(), now.hour
+    if wd == 0:
+        return h >= 12
+    if wd == 1:
         return True
-    if weekday == 2:
-        return hour < 12
+    if wd == 2:
+        return h < 12
     return False
 
 
-def next_friday_from(d: date) -> date:
-    """Ближайшая пятница от даты (включая сегодня)."""
-    days = (4 - d.weekday()) % 7
-    return d + timedelta(days=days)
+def _signup_game_date() -> str:
+    """Дата ближайшей пятницы (для окна записи) в формате YYYY-MM-DD."""
+    today = _moscow_now().date()
+    days = (4 - today.weekday()) % 7
+    return (today + timedelta(days=days)).isoformat()
 
 
 def load_signups() -> Dict[str, Any]:
@@ -112,25 +116,28 @@ def load_signups() -> Dict[str, Any]:
 
 
 def save_signups(data: Dict[str, Any]) -> None:
-    with open(SIGNUPS_FILE, 'w', encoding='utf-8') as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
-
-
-def load_telegram_players() -> Dict[str, str]:
-    """telegram_id (str) -> player name в PLAYERS_DB."""
-    if not os.path.exists(TELEGRAM_PLAYERS_FILE):
-        return {}
     try:
-        with open(TELEGRAM_PLAYERS_FILE, 'r', encoding='utf-8') as f:
-            return json.load(f)
+        with open(SIGNUPS_FILE, 'w', encoding='utf-8') as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
     except Exception as e:
-        logger.error(f'Ошибка чтения {TELEGRAM_PLAYERS_FILE}: {e}')
-        return {}
+        logger.error(f'Ошибка записи {SIGNUPS_FILE}: {e}')
+        raise
 
 
 def calculate_player_rating(trophies: int, goals: int) -> int:
     """Вычисляет рейтинг игрока на основе трофеев и голов"""
-    return 1 + (trophies * 2) + goals
+    return min(1 + (trophies * 2) + goals, 5)
+
+
+def _resolve_player_from_callback(payload: str) -> str | None:
+    """Декодирует callback payload в имя игрока (поддержка индекса и legacy-имени)."""
+    players_list = sorted(PLAYERS_DB.keys())
+    if re.fullmatch(r"\d+", payload or ""):
+        idx = int(payload)
+        if 0 <= idx < len(players_list):
+            return players_list[idx]
+        return None
+    return payload if payload in PLAYERS_DB else None
 
 
 def get_player_emoji(player_name: str) -> str:
@@ -147,7 +154,7 @@ def get_player_emoji(player_name: str) -> str:
 def create_players_keyboard(page: int = 0) -> InlineKeyboardMarkup:
     """Создает клавиатуру с игроками для выбора"""
     players_list = sorted(PLAYERS_DB.keys())
-    total_pages = (len(players_list) + PLAYERS_PER_PAGE - 1) // PLAYERS_PER_PAGE
+    total_pages = max(1, (len(players_list) + PLAYERS_PER_PAGE - 1) // PLAYERS_PER_PAGE)
     
     start_idx = page * PLAYERS_PER_PAGE
     end_idx = min(start_idx + PLAYERS_PER_PAGE, len(players_list))
@@ -175,9 +182,10 @@ def create_players_keyboard(page: int = 0) -> InlineKeyboardMarkup:
                 if len(button_text) > 60:
                     button_text = button_text[:57] + "..."
                 
+                player_idx = players_list.index(player)
                 row.append(InlineKeyboardButton(
                     text=button_text,
-                    callback_data=f"toggle_{player}"
+                    callback_data=f"toggle_{player_idx}"
                 ))
         keyboard.append(row)
     
@@ -209,7 +217,8 @@ def create_players_keyboard(page: int = 0) -> InlineKeyboardMarkup:
             text="🗑️ Очистить",
             callback_data="clear_all"
         ))
-    keyboard.append(action_row)
+    if action_row:
+        keyboard.append(action_row)
     
     # Кнопка статуса и обновления
     keyboard.append([
@@ -229,7 +238,7 @@ def create_players_keyboard(page: int = 0) -> InlineKeyboardMarkup:
 def create_status_keyboard(page: int = 0) -> InlineKeyboardMarkup:
     """Создает клавиатуру для страницы статуса игроков"""
     players_list = sorted(PLAYERS_DB.items(), key=lambda x: x[1].get("rating", 1), reverse=True)
-    total_pages = (len(players_list) + STATUS_PER_PAGE - 1) // STATUS_PER_PAGE
+    total_pages = max(1, (len(players_list) + STATUS_PER_PAGE - 1) // STATUS_PER_PAGE)
     
     start_idx = page * STATUS_PER_PAGE
     end_idx = min(start_idx + STATUS_PER_PAGE, len(players_list))
@@ -264,7 +273,7 @@ def create_status_keyboard(page: int = 0) -> InlineKeyboardMarkup:
 def format_players_list_message(page: int = 0) -> str:
     """Форматирует сообщение со списком игроков"""
     players_list = sorted(PLAYERS_DB.keys())
-    total_pages = (len(players_list) + PLAYERS_PER_PAGE - 1) // PLAYERS_PER_PAGE
+    total_pages = max(1, (len(players_list) + PLAYERS_PER_PAGE - 1) // PLAYERS_PER_PAGE)
     
     message = "⚽️ <b>ВЫБОР ИГРОКОВ ДЛЯ ИГРЫ</b> ⚽️\n\n"
     
@@ -283,7 +292,7 @@ def format_players_list_message(page: int = 0) -> str:
 def format_status_message(page: int = 0) -> str:
     """Форматирует сообщение со статусом всех игроков"""
     players_list = sorted(PLAYERS_DB.items(), key=lambda x: x[1].get("rating", 1), reverse=True)
-    total_pages = (len(players_list) + STATUS_PER_PAGE - 1) // STATUS_PER_PAGE
+    total_pages = max(1, (len(players_list) + STATUS_PER_PAGE - 1) // STATUS_PER_PAGE)
     
     start_idx = page * STATUS_PER_PAGE
     end_idx = min(start_idx + STATUS_PER_PAGE, len(players_list))
@@ -314,14 +323,14 @@ def format_status_message(page: int = 0) -> str:
     return message
 
 
-# В каждой команде: 7 полевых + 1 вратарь (если есть)
-FIELD_PLAYERS_PER_TEAM = 7
+# В каждой команде: 8 полевых + 1 вратарь (если есть) — 18 игроков
+FIELD_PLAYERS_PER_TEAM = 8
 GOALKEEPERS_PER_TEAM = 1
 
 
 def balance_teams(players: List[str]) -> Tuple[List[str], List[str], int]:
     """
-    Балансировка команд: по 7 полевых и до 1 вратаря в каждой команде.
+    Балансировка команд: по 8 полевых и до 1 вратаря в каждой команде (18 игроков).
     Вратарь в JSON: "goalkeeper": true у игрока.
     """
     if len(players) < 2:
@@ -433,9 +442,10 @@ async def toggle_player(callback: CallbackQuery):
     """Переключить отметку игрока"""
     global selected_players
     
-    player_name = callback.data.replace("toggle_", "")
-    
-    if player_name not in PLAYERS_DB:
+    payload = callback.data.replace("toggle_", "", 1)
+    player_name = _resolve_player_from_callback(payload)
+
+    if not player_name:
         await callback.answer("❌ Игрок не найден!", show_alert=True)
         return
     
@@ -457,7 +467,7 @@ async def toggle_player(callback: CallbackQuery):
                 if button.callback_data and button.callback_data.startswith("refresh_"):
                     try:
                         current_page = int(button.callback_data.replace("refresh_", ""))
-                    except:
+                    except ValueError:
                         pass
     
     msg_text = format_players_list_message(current_page)
@@ -466,7 +476,7 @@ async def toggle_player(callback: CallbackQuery):
     try:
         await callback.message.edit_text(msg_text, reply_markup=keyboard, parse_mode='HTML')
     except Exception as e:
-        logger.error(f"Ошибка обновления сообщения: {e}")
+        logger.error("Ошибка обновления сообщения: %s", e)
 
 
 @dp.callback_query(lambda c: c.data.startswith("page_"))
@@ -474,7 +484,7 @@ async def change_page(callback: CallbackQuery):
     """Переключение страницы выбора игроков"""
     try:
         page = int(callback.data.replace("page_", ""))
-    except:
+    except ValueError:
         page = 0
     
     msg_text = format_players_list_message(page)
@@ -489,7 +499,7 @@ async def show_status_page(callback: CallbackQuery):
     """Показать страницу статуса игроков"""
     try:
         page = int(callback.data.replace("status_page_", ""))
-    except:
+    except ValueError:
         page = 0
     
     msg_text = format_status_message(page)
@@ -504,7 +514,7 @@ async def back_to_players(callback: CallbackQuery):
     """Вернуться к выбору игроков"""
     try:
         page = int(callback.data.replace("back_to_players_", ""))
-    except:
+    except ValueError:
         page = 0
     
     msg_text = format_players_list_message(page)
@@ -519,7 +529,7 @@ async def refresh_list(callback: CallbackQuery):
     """Обновить список игроков"""
     try:
         page = int(callback.data.replace("refresh_", ""))
-    except:
+    except ValueError:
         page = 0
     
     msg_text = format_players_list_message(page)
@@ -543,6 +553,7 @@ async def make_teams_callback(callback: CallbackQuery):
             f"⚠️ Нечетное количество игроков ({len(selected_players)})",
             show_alert=True
         )
+        return
     
     team1, team2, difference = balance_teams(selected_players)
     teams_message = format_team_message(team1, team2, difference)
@@ -569,7 +580,7 @@ async def clear_all_callback(callback: CallbackQuery):
                 if button.callback_data and button.callback_data.startswith("refresh_"):
                     try:
                         current_page = int(button.callback_data.replace("refresh_", ""))
-                    except:
+                    except ValueError:
                         pass
     
     msg_text = format_players_list_message(current_page)
@@ -578,7 +589,7 @@ async def clear_all_callback(callback: CallbackQuery):
     try:
         await callback.message.edit_text(msg_text, reply_markup=keyboard, parse_mode='HTML')
     except Exception as e:
-        logger.error(f"Ошибка обновления сообщения: {e}")
+        logger.error("Ошибка обновления сообщения: %s", e)
 
 
 @dp.callback_query(lambda c: c.data == "info")
@@ -631,8 +642,9 @@ async def cmd_teams(message: Message):
     if len(selected_players) % 2 != 0:
         await message.reply(
             f"⚠️ Нечетное количество игроков ({len(selected_players)}). "
-            f"Команды будут немного неравными."
+            f"Выберите четное количество, чтобы сформировать составы."
         )
+        return
     
     team1, team2, difference = balance_teams(selected_players)
     teams_message = format_team_message(team1, team2, difference)
@@ -685,12 +697,6 @@ async def cmd_help(message: Message):
     await message.reply(help_text, parse_mode='HTML')
 
 
-def _signup_game_date() -> str:
-    """Дата ближайшей пятницы (для окна записи) в формате YYYY-MM-DD."""
-    moscow_today = _moscow_now().date()
-    return next_friday_from(moscow_today).isoformat()
-
-
 @dp.message(Command("join"))
 async def cmd_join(message: Message):
     """
@@ -729,7 +735,11 @@ async def cmd_join(message: Message):
         "last_name": last_name,
         "username": username,
     })
-    save_signups(data)
+    try:
+        save_signups(data)
+    except Exception:
+        await message.reply("❌ Не удалось сохранить список участников. Попробуйте позже.")
+        return
     await message.reply(
         f"✅ {display or uid} добавлен в список участников ({len(signups)}). "
         "На игру записывайтесь, написав + в чате (пн 12:00 — ср 12:00 МСК)."
@@ -746,7 +756,6 @@ async def handle_plus_minus(message: Message):
         return
     text = (message.text or "").strip()
 
-    now_moscow = _moscow_now()
     if not is_signup_open():
         await message.reply(
             "⏳ Запись закрыта. Открывается в понедельник в 12:00 по Москве "
@@ -782,7 +791,11 @@ async def handle_plus_minus(message: Message):
             "last_name": last_name,
             "username": username,
         })
-        save_signups(data)
+        try:
+            save_signups(data)
+        except Exception:
+            await message.reply("❌ Не удалось сохранить запись. Попробуйте позже.")
+            return
         await message.reply(
             f"✅ {display or uid} записан на игру {game_date}. Всего записано: {len(signups)}"
         )
@@ -794,7 +807,11 @@ async def handle_plus_minus(message: Message):
             await message.reply("ℹ️ Вас не было в списке.")
             return
         data["signups"] = new_signups
-        save_signups(data)
+        try:
+            save_signups(data)
+        except Exception:
+            await message.reply("❌ Не удалось отменить запись. Попробуйте позже.")
+            return
         await message.reply(f"✅ Запись отменена. Осталось записано: {len(new_signups)}")
 
 
@@ -822,7 +839,8 @@ async def cmd_signup_list(message: Message):
         un = s.get("username") or ""
         if un and not un.startswith("@"):
             un = "@" + un
-        lines.append(f"{i}. {name or s.get('telegram_id', '?')} {un}")
+        uid = s.get("telegram_id") or "?"
+        lines.append(f"{i}. {name or uid} {un}")
     text = "\n".join(lines)
     await message.reply(text, parse_mode='HTML')
 
@@ -844,14 +862,14 @@ async def main():
         return
     
     try:
-        # Проверяем доступность чата перед запуском
+        # Проверяем доступность чата (не блокируем запуск при ошибке)
+        chat_id_clean = str(CHAT_ID).strip()
         try:
-            chat_info = await bot.get_chat(chat_id=CHAT_ID)
+            chat_info = await bot.get_chat(chat_id=chat_id_clean)
             logger.info(f'Чат найден: {chat_info.title if hasattr(chat_info, "title") else "личный чат"}')
         except Exception as e:
-            logger.error(f'Не удалось получить информацию о чате {CHAT_ID}: {e}')
-            logger.error('Убедитесь, что бот добавлен в группу и имеет правильный CHAT_ID!')
-            return
+            logger.warning(f'Чат {chat_id_clean} недоступен: {e}')
+            logger.warning('Тегирование в группе не будет работать. Проверьте CHAT_ID и добавьте бота в чат.')
         
         logger.info('Бот готов к работе!')
         logger.info(f'В базе данных: {len(PLAYERS_DB)} игроков')
@@ -860,9 +878,18 @@ async def main():
         await dp.start_polling(bot)
     except Exception as e:
         logger.error(f'Ошибка при запуске бота: {e}')
+        raise
     finally:
         await bot.session.close()
 
 
 if __name__ == '__main__':
-    asyncio.run(main())
+    import sys
+    try:
+        asyncio.run(main())
+    except KeyboardInterrupt:
+        logger.info('Бот остановлен (Ctrl+C)')
+        sys.exit(0)
+    except Exception as e:
+        logger.exception('Критическая ошибка: %s', e)
+        sys.exit(1)

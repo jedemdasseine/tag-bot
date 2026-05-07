@@ -11,18 +11,24 @@
     <div class="team team-blue">
         <div class="team-header">
             <h2>🔵 Белые</h2>
-            <div class="team-rating">Рейтинг: {{ team1_rating }}</div>
+            <div class="team-rating">Эфф. рейтинг: {{ team1_rating }}</div>
         </div>
         <div class="team-players">
             {% for player in team1 %}
-            <div class="team-player">
+            <div class="team-player team-player-block">
                 <span class="player-num">{{ forloop.counter }}.</span>
                 <span class="player-role-icon" title="{% if player.goalkeeper %}Вратарь{% else %}Полевой{% endif %}">{% if player.goalkeeper %}🥅{% else %}⚽{% endif %}</span>
-                <a href="{% url 'player_detail' player.url_id %}" class="team-player-link">
-                    <span class="player-name">{{ player.name }}</span>
-                </a>
+                <div class="team-player-details">
+                    <div class="team-player-nickname"><a href="{% url 'player_detail' player.url_id %}">{% if player.telegram_username %}@{{ player.telegram_username }}{% else %}{{ player.name }}{% endif %}</a></div>
+                    <div class="team-player-role">{% if player.goalkeeper %}Вратарь{% else %}Полевой{% endif %}{% if player.position %} · {{ player.position }}{% endif %}</div>
+                    {% if player.trophies > 0 or player.goals > 0 %}
+                    <div class="team-player-regalia team-player-regalia-column">
+                        {% if player.trophies > 0 %}<span>🏆 {{ player.trophies }}</span>{% endif %}
+                        {% if player.goals > 0 %}<span>⚽️ {{ player.goals }}</span>{% endif %}
+                    </div>
+                    {% endif %}
+                </div>
                 <span class="player-rating">⭐ {{ player.rating }}</span>
-                <span class="player-emoji">{{ player.get_emoji }}</span>
             </div>
             {% endfor %}
         </div>
@@ -31,18 +37,24 @@
     <div class="team team-red">
         <div class="team-header">
             <h2>🔴 Черные</h2>
-            <div class="team-rating">Рейтинг: {{ team2_rating }}</div>
+            <div class="team-rating">Эфф. рейтинг: {{ team2_rating }}</div>
         </div>
         <div class="team-players">
             {% for player in team2 %}
-            <div class="team-player">
+            <div class="team-player team-player-block">
                 <span class="player-num">{{ forloop.counter }}.</span>
                 <span class="player-role-icon" title="{% if player.goalkeeper %}Вратарь{% else %}Полевой{% endif %}">{% if player.goalkeeper %}🥅{% else %}⚽{% endif %}</span>
-                <a href="{% url 'player_detail' player.url_id %}" class="team-player-link">
-                    <span class="player-name">{{ player.name }}</span>
-                </a>
+                <div class="team-player-details">
+                    <div class="team-player-nickname"><a href="{% url 'player_detail' player.url_id %}">{% if player.telegram_username %}@{{ player.telegram_username }}{% else %}{{ player.name }}{% endif %}</a></div>
+                    <div class="team-player-role">{% if player.goalkeeper %}Вратарь{% else %}Полевой{% endif %}{% if player.position %} · {{ player.position }}{% endif %}</div>
+                    {% if player.trophies > 0 or player.goals > 0 %}
+                    <div class="team-player-regalia team-player-regalia-column">
+                        {% if player.trophies > 0 %}<span>🏆 {{ player.trophies }}</span>{% endif %}
+                        {% if player.goals > 0 %}<span>⚽️ {{ player.goals }}</span>{% endif %}
+                    </div>
+                    {% endif %}
+                </div>
                 <span class="player-rating">⭐ {{ player.rating }}</span>
-                <span class="player-emoji">{{ player.get_emoji }}</span>
             </div>
             {% endfor %}
         </div>

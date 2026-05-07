@@ -97,8 +97,9 @@
             <div class="player-stats-row">
                 <div class="player-info">
                     <a href="{% url 'player_detail' stat.player.url_id %}">
-                        <strong>{{ stat.player.name }}</strong>
+                        <strong>{% if stat.player.telegram_username %}@{{ stat.player.telegram_username }}{% else %}{{ stat.player.name }}{% endif %}</strong>
                     </a>
+                    <span class="player-role-small">{% if stat.player.goalkeeper %}🥅 Вр{% else %}⚽ Пол{% endif %}</span>
                     <span class="player-rating-small">⭐ {{ stat.player.rating }}</span>
                 </div>
                 <div class="stats-display">
@@ -122,8 +123,9 @@
             <div class="player-stats-row">
                 <div class="player-info">
                     <a href="{% url 'player_detail' stat.player.url_id %}">
-                        <strong>{{ stat.player.name }}</strong>
+                        <strong>{% if stat.player.telegram_username %}@{{ stat.player.telegram_username }}{% else %}{{ stat.player.name }}{% endif %}</strong>
                     </a>
+                    <span class="player-role-small">{% if stat.player.goalkeeper %}🥅 Вр{% else %}⚽ Пол{% endif %}</span>
                     <span class="player-rating-small">⭐ {{ stat.player.rating }}</span>
                 </div>
                 <div class="stats-display">

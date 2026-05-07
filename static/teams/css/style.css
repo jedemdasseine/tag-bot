@@ -493,7 +493,8 @@ body {
     min-height: 0;
 }
 
-.player-card .player-name {
+.player-card .player-name,
+.player-card .player-nickname {
     flex-shrink: 0;
 }
 
@@ -532,6 +533,12 @@ body {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
+}
+
+.player-regalia-column {
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
     gap: 6px;
     margin-top: 8px;
     flex-shrink: 0;
@@ -587,6 +594,7 @@ body {
 }
 
 .player-card.selected .player-name,
+.player-card.selected .player-nickname,
 .player-card.selected .player-rating {
     color: var(--white);
 }
@@ -615,7 +623,8 @@ body {
     color: var(--dark-blue);
 }
 
-.player-name {
+.player-name,
+.player-nickname {
     font-size: 18px;
     font-weight: bold;
     margin-bottom: 10px;
@@ -719,7 +728,8 @@ body {
     gap: 15px;
 }
 
-.status-name {
+.status-name,
+.status-nickname {
     font-size: 20px;
     font-weight: bold;
     color: var(--dark-gray);
@@ -734,13 +744,20 @@ body {
 }
 
 .status-role {
-    font-size: 18px;
-    line-height: 1;
+    font-size: 14px;
+    line-height: 1.3;
+    color: var(--dark-gray);
 }
 
-.status-details {
+.status-details,
+.status-regalia {
     display: flex;
     gap: 10px;
+}
+
+.status-regalia-column {
+    flex-direction: column;
+    gap: 4px;
     flex-wrap: wrap;
 }
 
@@ -858,6 +875,48 @@ body {
     display: flex;
     align-items: center;
     gap: 10px;
+}
+
+.team-player-block {
+    align-items: flex-start;
+}
+
+.team-player-details {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.team-player-nickname {
+    font-weight: 500;
+    color: var(--dark-gray);
+}
+.team-player-nickname a {
+    color: inherit;
+    text-decoration: none;
+}
+.team-player-nickname a:hover {
+    color: var(--primary-red);
+    text-decoration: underline;
+}
+
+.team-player-role {
+    font-size: 12px;
+    color: var(--dark-gray);
+    opacity: 0.9;
+}
+
+.team-player-regalia {
+    font-size: 12px;
+    color: var(--primary-red);
+}
+
+.team-player-regalia-column {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
 }
 
 .player-num {
@@ -1843,12 +1902,14 @@ body {
 .player-info {
     flex: 1;
     min-width: 150px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
 }
 
 .player-info strong {
     display: block;
     color: var(--dark-gray);
-    margin-bottom: 5px;
 }
 
 .player-rating-small {

@@ -1,10 +1,14 @@
 # -*- coding: utf-8 -*-
 """Сигналы для автоматического пересчёта счёта игры и голов игрока из матчей."""
+import logging
+
 from django.db.models import Sum
 from django.db.models.signals import post_save, post_delete
 from django.dispatch import receiver
 
 from .models import GamePlayerStats, Player
+
+logger = logging.getLogger(__name__)
 
 
 def _recalculate_game_scores(game):
@@ -36,5 +40,5 @@ def on_game_player_stats_changed(sender, instance, **kwargs):
     try:
         from teams.services.skill_assessment import SkillAssessmentService
         SkillAssessmentService.update_player_skills(instance.player, blend=True)
-    except Exception:
-        pass
+    except Exception as e:
+        logger.warning('Оценка навыков не выполнена: %s', e)
