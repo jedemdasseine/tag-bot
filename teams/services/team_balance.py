@@ -1,9 +1,14 @@
 # -*- coding: utf-8 -*-
 """Балансировка команд: распределение игроков по рейтингу с точностью до 0.1."""
 
-FIELD_PLAYERS_PER_TEAM = 8
+FIELD_PLAYERS_PER_TEAM = 7
+SUBSTITUTES_PER_TEAM = 1
 GOALKEEPERS_PER_TEAM = 1
-MAX_PLAYERS_PER_TEAM = FIELD_PLAYERS_PER_TEAM + GOALKEEPERS_PER_TEAM  # 9
+NON_GOALKEEPERS_PER_TEAM = FIELD_PLAYERS_PER_TEAM + SUBSTITUTES_PER_TEAM  # 8
+TOTAL_PLAYERS = 18
+TOTAL_GOALKEEPERS = GOALKEEPERS_PER_TEAM * 2  # 2
+TOTAL_NON_GOALKEEPERS = NON_GOALKEEPERS_PER_TEAM * 2  # 16
+MAX_PLAYERS_PER_TEAM = NON_GOALKEEPERS_PER_TEAM + GOALKEEPERS_PER_TEAM  # 9
 MIN_DIFFERENCE = 0.1  # Хороший баланс — разница не более 0.1
 
 
@@ -52,10 +57,55 @@ def _improve_balance(team1, team2, get_rating):
     return diff
 
 
+def select_match_players(players):
+    """
+    Возвращает ровно 18 игроков в формате матча:
+    2 вратаря + 16 остальных (по 7 полевых и 1 запасной на команду).
+    Если игроков больше лимита — лишние отсекаются.
+    """
+    goalkeepers = [p for p in players if getattr(p, 'goalkeeper', False)]
+    others = [p for p in players if not getattr(p, 'goalkeeper', False)]
+    selected_goalkeepers = goalkeepers[:TOTAL_GOALKEEPERS]
+    selected_others = others[:TOTAL_NON_GOALKEEPERS]
+    return selected_others + selected_goalkeepers
+
+
+def select_match_players_from_signups(signups):
+    """
+    Отбирает 18 игроков из записей на игру с приоритетом оплаты:
+    сначала оплатившие, затем неоплатившие; внутри группы — по времени записи.
+    """
+    ordered = sorted(
+        signups,
+        key=lambda s: (not bool(getattr(s, 'is_paid', False)), getattr(s, 'created_at', None)),
+    )
+    goalkeepers = [s.player for s in ordered if getattr(s.player, 'goalkeeper', False)]
+    others = [s.player for s in ordered if not getattr(s.player, 'goalkeeper', False)]
+    selected_goalkeepers = goalkeepers[:TOTAL_GOALKEEPERS]
+    selected_others = others[:TOTAL_NON_GOALKEEPERS]
+    return selected_others + selected_goalkeepers
+
+
+def validate_match_requirements(players, *, exact_total: bool = False):
+    """Проверяет требования к составу на матч 18 человек."""
+    goalkeepers = [p for p in players if getattr(p, 'goalkeeper', False)]
+    others = [p for p in players if not getattr(p, 'goalkeeper', False)]
+    total = len(players)
+    if exact_total and total != TOTAL_PLAYERS:
+        return f'Нужно ровно {TOTAL_PLAYERS} игроков, сейчас {total}.'
+    if not exact_total and total < TOTAL_PLAYERS:
+        return f'Нужно ровно {TOTAL_PLAYERS} игроков, сейчас {total}.'
+    if len(goalkeepers) < TOTAL_GOALKEEPERS:
+        return f'Нужно {TOTAL_GOALKEEPERS} вратаря, сейчас {len(goalkeepers)}.'
+    if len(others) < TOTAL_NON_GOALKEEPERS:
+        return f'Нужно {TOTAL_NON_GOALKEEPERS} полевых/запасных, сейчас {len(others)}.'
+    return None
+
+
 def balance_teams(players):
     """
     Балансировка команд с точностью до 0.1 (минимум разницы 0.1).
-    По 8 полевых и до 1 вратаря в каждой команде (18 игроков). Учитываются навыки для finer balance.
+    Формат: 2 вратаря + 16 полевых/запасных (по 9 игроков в команде).
     """
     if len(players) < 2:
         return players, [], 0
@@ -70,7 +120,7 @@ def balance_teams(players):
         key=lambda p: _effective_rating(p),
         reverse=True,
     )
-    field_players = field_players[: FIELD_PLAYERS_PER_TEAM * 2]
+    field_players = field_players[:TOTAL_NON_GOALKEEPERS]
 
     get_r = _effective_rating
     team1_field = []
@@ -80,10 +130,10 @@ def balance_teams(players):
 
     for player in field_players:
         r = get_r(player)
-        if len(team1_field) >= FIELD_PLAYERS_PER_TEAM:
+        if len(team1_field) >= NON_GOALKEEPERS_PER_TEAM:
             team2_field.append(player)
             team2_rating += r
-        elif len(team2_field) >= FIELD_PLAYERS_PER_TEAM:
+        elif len(team2_field) >= NON_GOALKEEPERS_PER_TEAM:
             team1_field.append(player)
             team1_rating += r
         elif team1_rating <= team2_rating:

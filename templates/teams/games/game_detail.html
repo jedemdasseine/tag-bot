@@ -31,22 +31,40 @@
 {% if is_upcoming %}
 <div class="signup-section">
     <h2>📝 Записаться на игру</h2>
-    <p class="signup-hint">Регистрация на сайте не нужна. Если вы в базе — выберите себя и нажмите «Записаться». Новых игроков добавляет только администратор (кнопка «Администратор»).</p>
+    <p class="signup-hint">Формат матча: 18 игроков (2 вратаря + 16 полевых/запасных). Регистрация на сайте не нужна. Если вы в базе — выберите себя и нажмите «Записаться». Новых игроков добавляет только администратор (кнопка «Администратор»).</p>
     <div class="signup-header">
         <span class="signup-count">Записано: <strong>{{ signups|length }}</strong></span>
+        <span class="signup-count">Оплатили: <strong>{{ paid_count }}</strong></span>
+        <span class="signup-count">Свободно: <strong>{{ slots_left_total }}</strong> (вр: {{ slots_left_gk }}, полевые: {{ slots_left_non_gk }})</span>
     </div>
     <div class="signup-list signup-list-scroll">
         {% for s in signups %}
         <div class="signup-row">
             <span class="signup-player">
-                <span class="signup-player-name">{{ s.player.name }}</span>
+                <span class="signup-player-head">
+                    <img src="{{ s.player.avatar_url }}" alt="{{ s.player.name }}" class="signup-avatar" loading="lazy">
+                    <span class="signup-player-name">{{ s.player.name }}</span>
+                </span>
                 <span class="signup-player-role">{% if s.player.goalkeeper %}🥅 Вратарь{% else %}⚽ Полевой{% endif %}</span>
+                <span class="signup-payment-status {% if s.is_paid %}paid{% else %}unpaid{% endif %}">
+                    {% if s.is_paid %}✅ Оплатил{% else %}⏳ Не оплатил{% endif %}
+                </span>
             </span>
-            <form action="{% url 'game_signup_remove' game.date_id %}" method="post" class="signup-form-inline">
-                {% csrf_token %}
-                <input type="hidden" name="player_id" value="{{ s.player.id }}">
-                <button type="submit" class="btn btn-small btn-outline" aria-label="Отменить запись {{ s.player.name }}">−</button>
-            </form>
+            <div class="signup-actions">
+                <form action="{% url 'game_signup_toggle_paid' game.date_id %}" method="post" class="signup-form-inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="signup_id" value="{{ s.id }}">
+                    <label class="btn btn-small {% if s.is_paid %}btn-secondary{% else %}btn-primary{% endif %}">
+                        <input type="checkbox" name="is_paid" {% if s.is_paid %}checked{% endif %} onchange="this.form.submit()">
+                        Оплатил
+                    </label>
+                </form>
+                <form action="{% url 'game_signup_remove' game.date_id %}" method="post" class="signup-form-inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="player_id" value="{{ s.player.id }}">
+                    <button type="submit" class="btn btn-small btn-outline" aria-label="Отменить запись {{ s.player.name }}">−</button>
+                </form>
+            </div>
         </div>
         {% empty %}
         <p class="signup-empty">Пока никто не записан.</p>
@@ -96,11 +114,24 @@
             {% for stat in team1_stats %}
             <div class="player-stats-row">
                 <div class="player-info">
-                    <a href="{% url 'player_detail' stat.player.url_id %}">
-                        <strong>{% if stat.player.telegram_username %}@{{ stat.player.telegram_username }}{% else %}{{ stat.player.name }}{% endif %}</strong>
-                    </a>
+                    <div class="player-info-head">
+                        <img src="{{ stat.player.avatar_url }}" alt="{{ stat.player.name }}" class="team-player-avatar" loading="lazy">
+                        <a href="{% url 'player_detail' stat.player.url_id %}">
+                            <strong>{% if stat.player.telegram_username %}@{{ stat.player.telegram_username }}{% else %}{{ stat.player.name }}{% endif %}</strong>
+                        </a>
+                    </div>
                     <span class="player-role-small">{% if stat.player.goalkeeper %}🥅 Вр{% else %}⚽ Пол{% endif %}</span>
                     <span class="player-rating-small">⭐ {{ stat.player.rating }}</span>
+                    {% if stat.signup %}
+                    <form action="{% url 'game_signup_toggle_paid' game.date_id %}" method="post" class="signup-form-inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="signup_id" value="{{ stat.signup.id }}">
+                        <label class="btn btn-small {% if stat.signup.is_paid %}btn-secondary{% else %}btn-primary{% endif %}">
+                            <input type="checkbox" name="is_paid" {% if stat.signup.is_paid %}checked{% endif %} onchange="this.form.submit()">
+                            Оплатил
+                        </label>
+                    </form>
+                    {% endif %}
                 </div>
                 <div class="stats-display">
                     {% if stat.played %}
@@ -122,11 +153,24 @@
             {% for stat in team2_stats %}
             <div class="player-stats-row">
                 <div class="player-info">
-                    <a href="{% url 'player_detail' stat.player.url_id %}">
-                        <strong>{% if stat.player.telegram_username %}@{{ stat.player.telegram_username }}{% else %}{{ stat.player.name }}{% endif %}</strong>
-                    </a>
+                    <div class="player-info-head">
+                        <img src="{{ stat.player.avatar_url }}" alt="{{ stat.player.name }}" class="team-player-avatar" loading="lazy">
+                        <a href="{% url 'player_detail' stat.player.url_id %}">
+                            <strong>{% if stat.player.telegram_username %}@{{ stat.player.telegram_username }}{% else %}{{ stat.player.name }}{% endif %}</strong>
+                        </a>
+                    </div>
                     <span class="player-role-small">{% if stat.player.goalkeeper %}🥅 Вр{% else %}⚽ Пол{% endif %}</span>
                     <span class="player-rating-small">⭐ {{ stat.player.rating }}</span>
+                    {% if stat.signup %}
+                    <form action="{% url 'game_signup_toggle_paid' game.date_id %}" method="post" class="signup-form-inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="signup_id" value="{{ stat.signup.id }}">
+                        <label class="btn btn-small {% if stat.signup.is_paid %}btn-secondary{% else %}btn-primary{% endif %}">
+                            <input type="checkbox" name="is_paid" {% if stat.signup.is_paid %}checked{% endif %} onchange="this.form.submit()">
+                            Оплатил
+                        </label>
+                    </form>
+                    {% endif %}
                 </div>
                 <div class="stats-display">
                     {% if stat.played %}
@@ -147,6 +191,12 @@
 <div class="actions-bar">
     <a href="{% url 'schedule' %}" class="btn btn-secondary">← Расписание</a>
     <a href="{% url 'games_list' %}" class="btn btn-secondary">К списку игр</a>
+    {% if has_lineups %}
+    <form action="{% url 'game_send_telegram' game.date_id %}" method="post" style="display:inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary">📣 Отправить в Telegram</button>
+    </form>
+    {% endif %}
     <a href="{% url 'game_edit' game.date_id %}" class="btn btn-primary">✏️ Редактировать</a>
 </div>
 {% endblock %}

@@ -49,6 +49,7 @@
                 {% for player in team1 %}
                 <div class="player-stats-row">
                     <div class="player-info">
+                        <img src="{{ player.avatar_url }}" alt="{{ player.name }}" class="team-player-avatar" loading="lazy">
                         <strong>{% if player.telegram_username %}@{{ player.telegram_username }}{% else %}{{ player.name }}{% endif %}</strong>
                         <span class="player-role-small">{% if player.goalkeeper %}🥅 Вр{% else %}⚽ Пол{% endif %}</span>
                         <span class="player-rating-small">⭐ {{ player.rating }}</span>
@@ -64,12 +65,18 @@
                         </div>
                         <div class="input-group">
                             <label>Оценка:</label>
-                            <input type="number" name="player_{{ player.id }}_rating" value="5" min="1" max="10" class="stat-input">
+                            <input type="number" name="player_{{ player.id }}_rating" value="5" min="1" max="5" class="stat-input">
                         </div>
                         <div class="input-group checkbox-group">
                             <label>
                                 <input type="checkbox" name="player_{{ player.id }}_played" checked>
                                 Играл
+                            </label>
+                        </div>
+                        <div class="input-group checkbox-group">
+                            <label>
+                                <input type="checkbox" name="player_{{ player.id }}_is_paid">
+                                Оплатил
                             </label>
                         </div>
                     </div>
@@ -84,6 +91,7 @@
                 {% for player in team2 %}
                 <div class="player-stats-row">
                     <div class="player-info">
+                        <img src="{{ player.avatar_url }}" alt="{{ player.name }}" class="team-player-avatar" loading="lazy">
                         <strong>{% if player.telegram_username %}@{{ player.telegram_username }}{% else %}{{ player.name }}{% endif %}</strong>
                         <span class="player-role-small">{% if player.goalkeeper %}🥅 Вр{% else %}⚽ Пол{% endif %}</span>
                         <span class="player-rating-small">⭐ {{ player.rating }}</span>
@@ -99,12 +107,18 @@
                         </div>
                         <div class="input-group">
                             <label>Оценка:</label>
-                            <input type="number" name="player_{{ player.id }}_rating" value="5" min="1" max="10" class="stat-input">
+                            <input type="number" name="player_{{ player.id }}_rating" value="5" min="1" max="5" class="stat-input">
                         </div>
                         <div class="input-group checkbox-group">
                             <label>
                                 <input type="checkbox" name="player_{{ player.id }}_played" checked>
                                 Играл
+                            </label>
+                        </div>
+                        <div class="input-group checkbox-group">
+                            <label>
+                                <input type="checkbox" name="player_{{ player.id }}_is_paid">
+                                Оплатил
                             </label>
                         </div>
                     </div>

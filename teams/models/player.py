@@ -1,7 +1,37 @@
 # -*- coding: utf-8 -*-
 """Модель игрока."""
-from django.db import models
+from typing import Optional
+from urllib.parse import quote
+import os
+
 from django.core.validators import MinValueValidator, MaxValueValidator
+from django.db import models
+from django.db.models import Q
+from PIL import Image
+
+
+class PlayerQuerySet(models.QuerySet):
+    """Запросы к игрокам для списков и поиска."""
+
+    def for_index(self, search_query: Optional[str] = None, sort_by: str = 'name') -> 'PlayerQuerySet':
+        qs = self.all()
+        if search_query and search_query.strip():
+            normalized = search_query.strip().lstrip('@')
+            q = (
+                Q(name__icontains=search_query.strip()) |
+                Q(position__icontains=search_query.strip()) |
+                Q(telegram_username__icontains=normalized)
+            )
+            qs = qs.filter(q)
+        if sort_by == 'rating':
+            return qs.order_by('-rating', 'name')
+        return qs.order_by('name')
+
+
+class PlayerManager(models.Manager.from_queryset(PlayerQuerySet)):
+    """Менеджер игроков (слой чтения для MVT)."""
+
+    pass
 
 
 class PlayerRole(models.TextChoices):
@@ -11,8 +41,14 @@ class PlayerRole(models.TextChoices):
 
 
 class Player(models.Model):
+    objects = PlayerManager()
+
     name = models.CharField(max_length=100, unique=True, verbose_name="Имя игрока")
-    rating = models.IntegerField(default=1, verbose_name="Рейтинг")
+    rating = models.IntegerField(
+        default=1,
+        verbose_name="Рейтинг",
+        validators=[MinValueValidator(1), MaxValueValidator(5)],
+    )
     trophies = models.IntegerField(default=0, verbose_name="Трофеи")
     goals = models.IntegerField(default=0, verbose_name="Голы")
 
@@ -44,6 +80,13 @@ class Player(models.Model):
 
     position = models.CharField(max_length=50, blank=True, verbose_name="Позиция")
     notes = models.TextField(blank=True, verbose_name="Заметки")
+    avatar = models.ImageField(
+        upload_to='avatars/',
+        blank=True,
+        null=True,
+        verbose_name='Аватар',
+        help_text='Загрузите изображение игрока (jpg/png/webp).',
+    )
     telegram_id = models.CharField(
         max_length=32, blank=True, null=True, unique=True,
         verbose_name="Telegram ID", help_text="ID пользователя в Telegram",
@@ -76,6 +119,22 @@ class Player(models.Model):
         """Текущая роль: Вратарь или Полевой."""
         return PlayerRole.GOALKEEPER if self.goalkeeper else PlayerRole.FIELD
 
+    @property
+    def avatar_url(self) -> str:
+        """
+        URL аватарки по имени/нику (без хранения файла в БД).
+        Используем ui-avatars как стабильный fallback.
+        """
+        if self.avatar:
+            try:
+                mtime = int(os.path.getmtime(self.avatar.path))
+                return f"{self.avatar.url}?v={mtime}"
+            except OSError:
+                return self.avatar.url
+        label = (self.telegram_username or self.name or "Player").strip()
+        seed = quote(label, safe="")
+        return f"https://ui-avatars.com/api/?name={seed}&background=random&color=fff&size=128"
+
     def get_emoji(self):
         """Возвращает эмодзи для игрока."""
         emoji = ""
@@ -86,9 +145,16 @@ class Player(models.Model):
         return emoji
 
     def calculate_rating(self):
-        """Вычисляет рейтинг на основе трофеев и голов (максимум 5)."""
-        rating = 1 + (self.trophies * 2) + self.goals
-        return min(rating, 5)
+        """Вычисляет рейтинг на основе навыков (диапазон 1..5)."""
+        from teams.domain.rating import calculate_skill_based_rating
+        return calculate_skill_based_rating(
+            self.technique,
+            self.speed,
+            self.shot,
+            self.stamina,
+            self.passing,
+            self.defense,
+        )
 
     def _compute_encoded_id(self) -> str:
         """Генерирует encoded_id из никнейма (telegram_username или name)."""
@@ -104,4 +170,37 @@ class Player(models.Model):
         enc = self._compute_encoded_id()
         if enc:
             self.encoded_id = enc
+        update_fields = kwargs.get('update_fields')
+        if update_fields is not None:
+            fields = set(update_fields)
+            fields.add('rating')
+            if enc:
+                fields.add('encoded_id')
+            kwargs['update_fields'] = list(fields)
         super().save(*args, **kwargs)
+        self._resize_avatar_if_needed()
+
+    def _resize_avatar_if_needed(self) -> None:
+        """Ужимает аватар до максимум 900x1200 px, сохраняя пропорции."""
+        if not self.avatar:
+            return
+        try:
+            with Image.open(self.avatar.path) as img:
+                max_size = (900, 1200)
+                if img.width <= max_size[0] and img.height <= max_size[1]:
+                    return
+                img.thumbnail(max_size, Image.Resampling.LANCZOS)
+                fmt = (img.format or 'JPEG').upper()
+                if fmt in ('JPEG', 'JPG') and img.mode not in ('RGB', 'L'):
+                    img = img.convert('RGB')
+                img.save(self.avatar.path, format=fmt, optimize=True, quality=90)
+        except Exception:
+            # Ошибка обработки изображения не должна ломать сохранение игрока.
+            return
+
+    def force_resize_avatar(self) -> bool:
+        """Принудительно ресайзит текущий аватар. True, если файл есть и обработан."""
+        if not self.avatar:
+            return False
+        self._resize_avatar_if_needed()
+        return True

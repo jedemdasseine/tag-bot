@@ -3,7 +3,7 @@
 import logging
 from typing import Optional
 
-from django.db.models import Q, QuerySet
+from django.db.models import QuerySet
 
 from teams.models import Player
 from teams.services.player_loader import load_players_from_json
@@ -35,17 +35,4 @@ class PlayerService:
         Возвращает queryset игроков для главной страницы: фильтр по поиску и сортировка.
         sort_by: 'name' | 'rating'
         """
-        qs = Player.objects.all()
-        if search_query and search_query.strip():
-            normalized = search_query.strip().lstrip('@')
-            q = (
-                Q(name__icontains=search_query.strip()) |
-                Q(position__icontains=search_query.strip()) |
-                Q(telegram_username__icontains=normalized)
-            )
-            qs = qs.filter(q)
-        if sort_by == 'rating':
-            qs = qs.order_by('-rating', 'name')
-        else:
-            qs = qs.order_by('name')
-        return qs
+        return Player.objects.for_index(search_query=search_query, sort_by=sort_by)

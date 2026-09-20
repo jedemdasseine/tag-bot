@@ -65,6 +65,7 @@
     <div class="player-card {% if player.goalkeeper %}player-card--goalkeeper{% else %}player-card--field{% endif %} {% if player.id in selected_ids %}selected{% endif %}" 
          data-player-id="{{ player.id }}">
         <a href="{% url 'player_detail' player.url_id %}" class="player-card-link" onclick="event.stopPropagation();">
+            <img src="{{ player.avatar_url }}" alt="{{ player.name }}" class="player-avatar" loading="lazy">
             <div class="player-nickname player-name-wrap">{% if player.telegram_username %}@{{ player.telegram_username }}{% else %}{{ player.name }}{% endif %}</div>
             <div class="player-role-badge {% if player.goalkeeper %}role-gk{% else %}role-field{% endif %}">
                 {% if player.goalkeeper %}🥅 Вратарь{% else %}⚽ Полевой{% endif %}{% if player.position %} · {{ player.position }}{% endif %}

@@ -30,11 +30,12 @@ class PlayerAdmin(admin.ModelAdmin):
     list_filter = (PlayerRoleListFilter, 'rating', 'trophies', 'goals')
     search_fields = ('name', 'position', 'notes', 'telegram_id', 'telegram_username')
     ordering = ('goalkeeper', '-rating', 'name')  # Сначала полевые, потом вратари — группы вместе
+    readonly_fields = ('rating',)
     
     fieldsets = (
         ('Основная информация', {
-            'fields': ('name', 'rating', 'trophies', 'goals', 'position'),
-            'description': 'Голы синхронизируются из статистики матчей. Роль — в списке игроков (колонка Вратарь ✓/☐).'
+            'fields': ('name', 'avatar', 'rating', 'trophies', 'goals', 'position'),
+            'description': 'Рейтинг пересчитывается автоматически из навыков (1..5). Голы синхронизируются из статистики матчей. Роль — в списке игроков (колонка Вратарь ✓/☐).'
         }),
         ('Роль на поле', {
             'fields': ('goalkeeper',),
@@ -69,7 +70,7 @@ class GamePlayerStatsInline(admin.TabularInline):
 class GameSignupInline(admin.TabularInline):
     model = GameSignup
     extra = 0
-    fields = ('player', 'created_at')
+    fields = ('player', 'is_paid', 'created_at')
     readonly_fields = ('created_at',)
     can_delete = True
 
@@ -103,8 +104,9 @@ class GamePlayerStatsAdmin(admin.ModelAdmin):
 
 @admin.register(GameSignup)
 class GameSignupAdmin(admin.ModelAdmin):
-    list_display = ('game', 'player', 'created_at', 'delete_link')
-    list_filter = ('game__date',)
+    list_display = ('game', 'player', 'is_paid', 'created_at', 'delete_link')
+    list_editable = ('is_paid',)
+    list_filter = ('game__date', 'is_paid')
     search_fields = ('player__name', 'player__telegram_username')
     ordering = ('-game__date', 'created_at')
     list_per_page = 50

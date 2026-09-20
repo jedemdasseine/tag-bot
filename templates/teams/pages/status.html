@@ -12,6 +12,7 @@
     {% for player in players %}
     <div class="status-item">
         <a href="{% url 'player_detail' player.url_id %}" class="status-name-link">
+            <img src="{{ player.avatar_url }}" alt="{{ player.name }}" class="status-avatar" loading="lazy">
             <div class="status-nickname">{% if player.telegram_username %}@{{ player.telegram_username }}{% else %}{{ player.name }}{% endif %}</div>
             <div class="status-role">{% if player.goalkeeper %}🥅 Вратарь{% else %}⚽ Полевой{% endif %}{% if player.position %} · {{ player.position }}{% endif %}</div>
             {% if player.trophies > 0 or player.goals > 0 %}

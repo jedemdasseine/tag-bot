@@ -7,6 +7,12 @@
     <h1>⚽ Составы команд</h1>
 </div>
 
+<div class="balance-info">
+    <div class="balance-difference">
+        <strong>Игра: {{ kickoff_dt|date:"d.m.Y H:i" }} (МСК)</strong>
+    </div>
+</div>
+
 <div class="teams-container">
     <div class="team team-blue">
         <div class="team-header">
@@ -17,6 +23,7 @@
             {% for player in team1 %}
             <div class="team-player team-player-block">
                 <span class="player-num">{{ forloop.counter }}.</span>
+                <img src="{{ player.avatar_url }}" alt="{{ player.name }}" class="team-player-avatar" loading="lazy">
                 <span class="player-role-icon" title="{% if player.goalkeeper %}Вратарь{% else %}Полевой{% endif %}">{% if player.goalkeeper %}🥅{% else %}⚽{% endif %}</span>
                 <div class="team-player-details">
                     <div class="team-player-nickname"><a href="{% url 'player_detail' player.url_id %}">{% if player.telegram_username %}@{{ player.telegram_username }}{% else %}{{ player.name }}{% endif %}</a></div>
@@ -28,7 +35,7 @@
                     </div>
                     {% endif %}
                 </div>
-                <span class="player-rating">⭐ {{ player.rating }}</span>
+                <span class="team-player-rating">⭐ {{ player.rating }}</span>
             </div>
             {% endfor %}
         </div>
@@ -43,6 +50,7 @@
             {% for player in team2 %}
             <div class="team-player team-player-block">
                 <span class="player-num">{{ forloop.counter }}.</span>
+                <img src="{{ player.avatar_url }}" alt="{{ player.name }}" class="team-player-avatar" loading="lazy">
                 <span class="player-role-icon" title="{% if player.goalkeeper %}Вратарь{% else %}Полевой{% endif %}">{% if player.goalkeeper %}🥅{% else %}⚽{% endif %}</span>
                 <div class="team-player-details">
                     <div class="team-player-nickname"><a href="{% url 'player_detail' player.url_id %}">{% if player.telegram_username %}@{{ player.telegram_username }}{% else %}{{ player.name }}{% endif %}</a></div>
@@ -54,7 +62,7 @@
                     </div>
                     {% endif %}
                 </div>
-                <span class="player-rating">⭐ {{ player.rating }}</span>
+                <span class="team-player-rating">⭐ {{ player.rating }}</span>
             </div>
             {% endfor %}
         </div>
@@ -65,7 +73,7 @@
     <div class="balance-difference">
         <strong>Разница в рейтинге: {{ difference }} очков</strong>
         {% if difference <= 0.1 %}
-            <span class="balance-status perfect">✅ ИДЕАЛЬНЫЙ БАЛАНС!</span>
+            <span class="balance-status perfect">✅ Максимально ровные составы</span>
         {% elif difference <= 2 %}
             <span class="balance-status excellent">✅ Отличный баланс!</span>
         {% elif difference <= 5 %}

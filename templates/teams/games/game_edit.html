@@ -9,7 +9,7 @@
 
 {% if can_create_lineup %}
 <div class="form-section create-lineup-section">
-    <p>Составы не созданы. Записано игроков: {{ signups_count }}.</p>
+    <p>Составы не созданы. Записано игроков: {{ signups_count }}, оплатили: {{ paid_signups_count }}.</p>
     <form method="post">
         {% csrf_token %}
         <button type="submit" name="create_lineup" value="1" class="btn btn-primary">📋 Создать составы из записей</button>
@@ -50,7 +50,7 @@
 
     <div class="teams-stats-section">
         {% if not team1_stats and not team2_stats %}
-        <p class="empty-stats-hint">Нет составов. Запишите игроков на игру (минимум 2) на странице игры, затем вернитесь сюда — появится кнопка «Создать составы из записей». Или создайте игру из выбранных игроков на главной.</p>
+        <p class="empty-stats-hint">Нет составов. Запишите игроков на игру в формате 18 человек (2 вратаря + 16 полевых/запасных), затем вернитесь сюда — появится кнопка «Создать составы из записей». Или создайте игру из выбранных игроков на главной.</p>
         {% endif %}
         <div class="team-stats team-blue">
             <h2>🔵 {{ game.team1_name }}</h2>
@@ -73,7 +73,7 @@
                         </div>
                         <div class="input-group">
                             <label>Оценка:</label>
-                            <input type="number" name="player_{{ stat.player.id }}_rating" value="{{ stat.match_rating }}" min="1" max="10" class="stat-input">
+                            <input type="number" name="player_{{ stat.player.id }}_rating" value="{{ stat.match_rating }}" min="1" max="5" class="stat-input">
                         </div>
                         <div class="input-group checkbox-group">
                             <label>
@@ -108,7 +108,7 @@
                         </div>
                         <div class="input-group">
                             <label>Оценка:</label>
-                            <input type="number" name="player_{{ stat.player.id }}_rating" value="{{ stat.match_rating }}" min="1" max="10" class="stat-input">
+                            <input type="number" name="player_{{ stat.player.id }}_rating" value="{{ stat.match_rating }}" min="1" max="5" class="stat-input">
                         </div>
                         <div class="input-group checkbox-group">
                             <label>
@@ -131,6 +131,34 @@
         <a href="{% url 'game_detail' game.date_id %}" class="btn btn-secondary">Отмена</a>
     </div>
 </form>
+{% endif %}
+{% if not team1_stats and not team2_stats and signups %}
+<div class="form-section">
+    <h2>💳 Отметка оплат</h2>
+    <p class="form-hint">Сначала отмечаете оплативших, затем формируете финальный состав.</p>
+    <div class="signup-list signup-list-scroll">
+        {% for s in signups %}
+        <div class="signup-row">
+            <span class="signup-player">
+                <span class="signup-player-name">
+                    {% if s.player.telegram_username %}@{{ s.player.telegram_username }}{% else %}{{ s.player.name }}{% endif %}
+                </span>
+                <span class="signup-player-role">{% if s.player.goalkeeper %}🥅 Вратарь{% else %}⚽ Полевой{% endif %}</span>
+                <span class="signup-payment-status {% if s.is_paid %}paid{% else %}unpaid{% endif %}">
+                    {% if s.is_paid %}✅ Оплатил{% else %}⏳ Не оплатил{% endif %}
+                </span>
+            </span>
+            <form action="{% url 'game_signup_toggle_paid' game.date_id %}" method="post" class="signup-form-inline">
+                {% csrf_token %}
+                <input type="hidden" name="signup_id" value="{{ s.id }}">
+                <button type="submit" class="btn btn-small {% if s.is_paid %}btn-secondary{% else %}btn-primary{% endif %}">
+                    {% if s.is_paid %}☑ Оплатил{% else %}☐ Оплатил{% endif %}
+                </button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+</div>
 {% endif %}
 {% if not can_create_lineup %}
 <div class="form-actions form-actions-delete">

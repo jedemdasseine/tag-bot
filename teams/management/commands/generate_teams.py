@@ -5,17 +5,25 @@
 Запись в Telegram: в чате пишут "+" (запись открыта с понедельника 12:00 по Москве).
 Записи хранятся в signups_next.json; маппинг Telegram → игрок — в telegram_players.json.
 
-Запуск по расписанию: каждую среду в 12:00 по Москве.
+Запуск по расписанию: каждую среду в 20:00 по Москве.
   Windows: Планировщик заданий — запуск: python manage.py generate_teams
-  Linux: cron — 0 12 * * 3 (среда 12:00, часовой пояс МСК)
+  Linux: cron — 0 20 * * 3 (среда 20:00, часовой пояс МСК)
 """
 import json
 from pathlib import Path
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 from django.core.management.base import BaseCommand
-from teams.models import Game, GamePlayerStats, GameSignup, Player
-from teams.services import balance_teams
+from teams.models import Game, GameSignup, Player, replace_game_lineups_from_balanced_teams
+from teams.services import (
+    balance_teams,
+    select_match_players_from_signups,
+    validate_match_requirements,
+    TOTAL_PLAYERS,
+    TOTAL_GOALKEEPERS,
+    TOTAL_NON_GOALKEEPERS,
+)
+from teams.services.telegram_notify import build_lineup_message, send_to_telegram
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 SIGNUPS_FILE = PROJECT_ROOT / "signups_next.json"
@@ -108,7 +116,7 @@ def sync_signups_to_django(game_date: date, data: dict, dry_run: bool) -> int:
 class Command(BaseCommand):
     help = (
         'Генерирует составы для ближайшей пятничной игры по записям. '
-        'Запускать по средам в 12:00 МСК.'
+        'Запускать по средам в 20:00 МСК.'
     )
 
     def add_arguments(self, parser):
@@ -155,10 +163,23 @@ class Command(BaseCommand):
             return
 
         for game in games:
-            players = [s.player for s in game.signups.select_related('player').all()]
-            if len(players) < 2:
+            signups = list(game.signups.select_related('player').order_by('created_at'))
+            players = [s.player for s in signups]
+            if len(players) < TOTAL_PLAYERS:
                 self.stdout.write(
-                    self.style.WARNING(f'Игра {game_date} (date_id={game.date_id}): записано {len(players)} — нужно минимум 2.')
+                    self.style.WARNING(
+                        f'Игра {game_date} (date_id={game.date_id}): записано {len(players)} — '
+                        f'нужно {TOTAL_PLAYERS} ({TOTAL_GOALKEEPERS} вр + {TOTAL_NON_GOALKEEPERS} полевых/запасных).'
+                    )
+                )
+                continue
+            players = select_match_players_from_signups(signups)
+            validation_error = validate_match_requirements(players)
+            if validation_error:
+                self.stdout.write(
+                    self.style.WARNING(
+                        f'Игра {game_date} (date_id={game.date_id}): {validation_error}'
+                    )
                 )
                 continue
 
@@ -171,32 +192,25 @@ class Command(BaseCommand):
                     self.stdout.write(f'  Черные: {p.name}')
                 continue
 
-            GamePlayerStats.objects.filter(game=game).delete()
-            for player in team1:
-                GamePlayerStats.objects.create(
-                    game=game,
-                    player=player,
-                    team_number=1,
-                    goals=0,
-                    assists=0,
-                    match_rating=5,
-                    played=True,
-                )
-            for player in team2:
-                GamePlayerStats.objects.create(
-                    game=game,
-                    player=player,
-                    team_number=2,
-                    goals=0,
-                    assists=0,
-                    match_rating=5,
-                    played=True,
-                )
+            replace_game_lineups_from_balanced_teams(game, team1, team2)
+            message = build_lineup_message(
+                game_date=game.date,
+                team1_name=game.team1_name,
+                team2_name=game.team2_name,
+                team1_players=team1,
+                team2_players=team2,
+                difference=difference,
+            )
+            sent, info = send_to_telegram(message)
             self.stdout.write(
                 self.style.SUCCESS(
                     f'Игра {game_date}: составы сгенерированы — Белые {len(team1)}, Черные {len(team2)} (разница {difference})'
                 )
             )
+            if sent:
+                self.stdout.write(self.style.SUCCESS(f'Игра {game_date}: составы отправлены в Telegram.'))
+            else:
+                self.stdout.write(self.style.WARNING(f'Игра {game_date}: отправка в Telegram не выполнена ({info})'))
 
         if not dry_run:
             self.stdout.write(self.style.SUCCESS('Готово.'))

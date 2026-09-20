@@ -498,6 +498,16 @@ body {
     flex-shrink: 0;
 }
 
+.player-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid rgba(0, 0, 0, 0.1);
+    margin: 0 auto 10px;
+    display: block;
+}
+
 /* Имя — max 2 строки, роль — сразу под ним */
 .player-name-wrap {
     display: -webkit-box;
@@ -932,6 +942,15 @@ body {
     line-height: 1;
 }
 
+.team-player-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid rgba(0, 0, 0, 0.1);
+    flex-shrink: 0;
+}
+
 .player-name {
     flex: 1;
     font-weight: 500;
@@ -949,9 +968,14 @@ body {
     color: var(--primary-red);
 }
 
-.team-player .player-rating {
+.team-player-rating {
     color: var(--primary-red);
-    font-weight: bold;
+    font-weight: 700;
+    font-size: 16px;
+    margin: 0;
+    line-height: 1.2;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 /* Balance Info */
@@ -1492,6 +1516,16 @@ body {
     text-align: center;
 }
 
+.player-detail-avatar {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--primary-red);
+    margin: 0 auto 14px;
+    display: block;
+}
+
 .player-profile-main h1 {
     color: var(--primary-red);
     font-size: 42px;
@@ -1694,6 +1728,16 @@ body {
     color: inherit;
     flex: 1;
     min-width: 200px;
+}
+
+.status-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid rgba(0, 0, 0, 0.1);
+    margin-bottom: 8px;
+    display: block;
 }
 
 .status-name-link:hover {
@@ -1910,6 +1954,12 @@ body {
 .player-info strong {
     display: block;
     color: var(--dark-gray);
+}
+
+.player-info-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .player-rating-small {
@@ -2353,6 +2403,16 @@ body {
     border-bottom: 1px solid var(--light-gray);
 }
 
+.signup-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.signup-actions input[type="checkbox"] {
+    margin-right: 6px;
+}
+
 .signup-row:last-child {
     border-bottom: none;
 }
@@ -2364,6 +2424,22 @@ body {
     display: flex;
     flex-direction: column;
     gap: 2px;
+}
+
+.signup-player-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.signup-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    flex-shrink: 0;
 }
 
 .signup-player-name {
@@ -2379,6 +2455,19 @@ body {
     font-weight: normal;
     color: var(--dark-gray);
     opacity: 0.9;
+}
+
+.signup-payment-status {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.signup-payment-status.paid {
+    color: #1e7e34;
+}
+
+.signup-payment-status.unpaid {
+    color: #b8860b;
 }
 
 .player-role-small {

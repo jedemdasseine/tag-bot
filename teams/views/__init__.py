@@ -17,6 +17,8 @@ from .games import (
     game_delete,
     game_create,
     game_signup_add,
+    game_send_telegram,
+    game_signup_toggle_paid,
     game_signup_remove,
     signups_list,
 )
@@ -40,6 +42,8 @@ __all__ = [
     'game_delete',
     'game_create',
     'game_signup_add',
+    'game_send_telegram',
+    'game_signup_toggle_paid',
     'game_signup_remove',
     'signups_list',
     'make_teams',

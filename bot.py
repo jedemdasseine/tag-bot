@@ -11,6 +11,8 @@ from dotenv import load_dotenv
 from typing import Dict, List, Tuple, Any
 from zoneinfo import ZoneInfo
 
+from teams.domain.rating import calculate_player_rating
+
 # Загружаем переменные окружения
 load_dotenv()
 
@@ -84,7 +86,7 @@ def _moscow_now() -> datetime:
 
 
 def is_signup_open() -> bool:
-    """Запись открыта: понедельник 12:00 — среда 12:00 по Москве."""
+    """Запись открыта: понедельник 12:00 — среда 20:00 по Москве."""
     now = _moscow_now()
     wd, h = now.weekday(), now.hour
     if wd == 0:
@@ -92,7 +94,7 @@ def is_signup_open() -> bool:
     if wd == 1:
         return True
     if wd == 2:
-        return h < 12
+        return h < 20
     return False
 
 
@@ -122,11 +124,6 @@ def save_signups(data: Dict[str, Any]) -> None:
     except Exception as e:
         logger.error(f'Ошибка записи {SIGNUPS_FILE}: {e}')
         raise
-
-
-def calculate_player_rating(trophies: int, goals: int) -> int:
-    """Вычисляет рейтинг игрока на основе трофеев и голов"""
-    return min(1 + (trophies * 2) + goals, 5)
 
 
 def _resolve_player_from_callback(payload: str) -> str | None:
@@ -406,7 +403,7 @@ def format_team_message(team1: List[str], team2: List[str], difference: int) -> 
     message += f"\n📊 Разница в рейтинге: {difference} очков"
     
     if difference == 0:
-        message += " ✅ ИДЕАЛЬНЫЙ БАЛАНС!"
+        message += " ✅ Максимально ровные составы"
     elif difference <= 2:
         message += " ✅ Отличный баланс!"
     elif difference <= 5:
@@ -726,7 +723,7 @@ async def cmd_join(message: Message):
         if str(s.get("telegram_id")) == uid:
             await message.reply(
                 f"✅ Вы уже в списке участников. Всего в списке: {len(signups)}. "
-                "На игру записывайтесь, написав + в чате (пн 12:00 — ср 12:00 МСК)."
+                "На игру записывайтесь, написав + в чате (пн 12:00 — ср 20:00 МСК)."
             )
             return
     signups.append({
@@ -742,7 +739,7 @@ async def cmd_join(message: Message):
         return
     await message.reply(
         f"✅ {display or uid} добавлен в список участников ({len(signups)}). "
-        "На игру записывайтесь, написав + в чате (пн 12:00 — ср 12:00 МСК)."
+        "На игру записывайтесь, написав + в чате (пн 12:00 — ср 20:00 МСК)."
     )
 
 
@@ -759,7 +756,7 @@ async def handle_plus_minus(message: Message):
     if not is_signup_open():
         await message.reply(
             "⏳ Запись закрыта. Открывается в понедельник в 12:00 по Москве "
-            "и закрывается в среду в 12:00."
+            "и закрывается в среду в 20:00."
         )
         return
 
@@ -827,7 +824,7 @@ async def cmd_signup_list(message: Message):
     lines = [
         f"📋 <b>Запись на игру {game_date}</b>",
         f"Статус записи: <b>{open_status}</b>",
-        f"Запись: понедельник 12:00 — среда 12:00 (МСК).",
+        f"Запись: понедельник 12:00 — среда 20:00 (МСК).",
         "",
         f"Записано: <b>{len(signups)}</b>",
     ]

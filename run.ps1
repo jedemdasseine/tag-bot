@@ -32,6 +32,19 @@ function Stop-Port8000 {
     }
 }
 
+function Stop-ProjectPythonProcessByPattern {
+    param([string]$Pattern)
+    $escapedRoot = [regex]::Escape($projectRoot)
+    $procs = Get-CimInstance Win32_Process -Filter "Name = 'python.exe' OR Name = 'pythonw.exe'" -ErrorAction SilentlyContinue
+    foreach ($p in $procs) {
+        $cmd = $p.CommandLine
+        if (-not $cmd) { continue }
+        if ($cmd -match $escapedRoot -and $cmd -match $Pattern) {
+            Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue
+        }
+    }
+}
+
 function Show-Menu {
     Write-Host ""
     Write-Host "=== run.ps1 — Telegram Tag Bot ===" -ForegroundColor Cyan
@@ -63,7 +76,7 @@ function Action-Bot {
     if (-not (Test-Venv)) { return }
     Write-Host "Бот (Ctrl+C — остановка). При падении — перезапуск через 5 сек." -ForegroundColor Cyan
     Write-Host ""
-    Get-Process -Name python -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    Stop-ProjectPythonProcessByPattern "bot\.py"
     Start-Sleep -Seconds 1
     while ($true) {
         & $python -u bot.py
@@ -85,7 +98,8 @@ function Action-Django {
 function Action-Microservices {
     if (-not (Test-Venv)) { return }
     Stop-Port8000
-    Get-Process -Name python -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    Stop-ProjectPythonProcessByPattern "bot\.py"
+    Stop-ProjectPythonProcessByPattern "manage\.py\s+runserver"
     Start-Sleep -Seconds 1
     Write-Host "=== Django + Бот ===" -ForegroundColor Cyan
     Write-Host ""
